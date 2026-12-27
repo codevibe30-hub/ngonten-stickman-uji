@@ -19,12 +19,12 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <StormTown />
     <Barn />
     <LightningRod glow={glow} />
-    {t >= SHOT_REAL.badai && t < SHOT_REAL.besok && <Rain t={t} intensity={0.85} at={[338, BY + 6, -6]} radius={20} floorY={BY} />}
+    {t >= SHOT_REAL.badai && t < SHOT_REAL.besok && <Rain t={t} intensity={0.85} at={[332, BY + 6, -5]} radius={20} floorY={BY} />}
     {distant.map((s, i) => t >= s && t < s + 0.7 ? <Bolt key={i} from={[352 + i * 4, BY + 34, 14]} to={[350 + i * 4, BY, 12]} t={t - s} seed={11 + i} /> : null)}
     {t >= strike && t < strike + 0.9 && <Bolt from={[ROD.x + 3, ROD.tip + 26, -12]} to={[ROD.x, ROD.tip, -12]} t={t - strike} seed={7} width={1.5} />}
     {t >= strike && t < strike + 2.4 && <Current path={PATHS.rod} u={Math.min(1, (t - strike) / 1.6)} fade={Math.max(0, 1 - (t - strike - 1.2) / 1.2)} width={1.4} />}
     {t >= SHOT_REAL.besok && <>
-      <LooseRod p={[340.9, BY, -3.2]} len={2.1} /><LooseRod p={[337.2, BY, -2.4]} len={2.1} /><LooseRod p={[342.4, BY, -5.6]} len={2.1} />
+      <LooseRod p={[334.7, BY, -2.8]} len={2.1} /><LooseRod p={[331.2, BY, -2.8]} len={2.1} /><LooseRod p={[336.2, BY, -4.4]} len={2.1} />
     </>}
   </>);
 };
