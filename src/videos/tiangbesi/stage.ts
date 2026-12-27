@@ -7,7 +7,7 @@ import {BY} from '../../engine/kits/stormtown/layout';
 export {TOTAL, shotAt};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: CarP[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number};
 // yard east/south of the barn (barn x330 z-12, rod on ridge): people readable, barn+rod behind them
-const W: V3 = [332.2, BY, -3.8], N1: V3 = [334.1, BY, -3.0], N2: V3 = [330.6, BY, -3.0], N3: V3 = [335.6, BY, -4.6];
+const W: V3 = [332.4, BY, -0.8], N1: V3 = [333.8, BY, -0.2], N2: V3 = [331.2, BY, -0.2], N3: V3 = [335.0, BY, -1.2];
 export function stage(f: number): Stage {
   const s = shotAt(f), lf = s.lf, P: PersonP[] = [];
   switch (s.name) {

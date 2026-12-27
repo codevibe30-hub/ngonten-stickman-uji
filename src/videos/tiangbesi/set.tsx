@@ -24,7 +24,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
     {t >= strike && t < strike + 0.9 && <Bolt from={[ROD.x + 3, ROD.tip + 26, -12]} to={[ROD.x, ROD.tip, -12]} t={t - strike} seed={7} width={1.5} />}
     {t >= strike && t < strike + 2.4 && <Current path={PATHS.rod} u={Math.min(1, (t - strike) / 1.6)} fade={Math.max(0, 1 - (t - strike - 1.2) / 1.2)} width={1.4} />}
     {t >= SHOT_REAL.besok && <>
-      <LooseRod p={[334.7, BY, -2.8]} len={2.1} /><LooseRod p={[331.2, BY, -2.8]} len={2.1} /><LooseRod p={[336.2, BY, -4.4]} len={2.1} />
+      <LooseRod p={[334.4, BY, 0.0]} len={2.1} /><LooseRod p={[331.8, BY, 0.0]} len={2.1} /><LooseRod p={[335.6, BY, -1.0]} len={2.1} />
     </>}
   </>);
 };
