@@ -1,5 +1,6 @@
 name: render
-on: workflow_dispatch
+"on":
+  workflow_dispatch:
 jobs:
   render:
     runs-on: ubuntu-24.04
