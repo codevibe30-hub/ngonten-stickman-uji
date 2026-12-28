@@ -31,10 +31,12 @@ export type Who = 'goldman' | 'woman' | 'man' | 'grandma' | 'youngman' | 'youngw
   // VIDEO5 lightning (1700s Italy)
   | 'inventor' | 'priest' | 'bellringer' | 'townA' | 'townB' | 'townC' | 'townD' | 'townE' | 'townF'
   // VIDEO5 glassdrop (1660s court)
-  | 'rupert' | 'king' | 'duke' | 'captain' | 'courtierA' | 'courtierB' | 'courtierC' | 'courtierD' | 'jester' | 'ambassador' | 'footman';
+  | 'rupert' | 'king' | 'duke' | 'captain' | 'courtierA' | 'courtierB' | 'courtierC' | 'courtierD' | 'jester' | 'ambassador' | 'footman'
+  // CAST (konsistensi-karakter registry)
+  | 'pakjoko' | 'pakdarto' | 'pakujang' | 'busri' | 'rani' | 'ojek1' | 'ojek2';
 export type View = 'front' | 'side' | 'back';
 type HairStyle = 'part' | 'bob' | 'bun' | 'slick' | 'kid' | 'wave' | 'curls' | 'bigwig' | 'powder' | 'wispy' | 'ringlets';
-export type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'flatcap' | 'saturno' | 'tricorn' | 'bonnet' | 'kerchief' | 'cavalier' | 'crown' | 'morion' | 'jester' | 'furhat' | 'turban';
+export type HatKind = 'fedora' | 'cloche' | 'cap' | 'boater' | 'flatcap' | 'saturno' | 'tricorn' | 'bonnet' | 'kerchief' | 'cavalier' | 'crown' | 'morion' | 'jester' | 'furhat' | 'turban' | 'peci';
 type Outfit = 'suit' | 'vest' | 'overalls' | 'dress' | 'kid' | 'apron' | 'cassock' | 'robe' | 'gown' | 'waistcoat' | 'buffcoat' | 'royal' | 'frock' | 'armor' | 'motley' | 'kaftan' | 'livery';
 export type Look = {
   skin: string; hair: string; hairStyle: HairStyle; hat?: HatKind; hatCol?: string; hatBand?: string;
@@ -93,6 +95,13 @@ export const LOOKS: Record<Who, Look> = {
   footman: {skin: '#f2d6bd', hair: '#eeeaf0', hairStyle: 'slick', hat: 'tricorn', hatCol: '#1e1a22', hatBand: '#e0b040', outfit: 'livery', main: '#8a2a2a', second: '#f4ead6', accent: '#e0b040', pants: '#f0ead8', hem: 0.14, paleHands: true, shoe: '#16161c'},
   courtierD: {skin: '#fbeadb', hair: '#e0b060', hairStyle: 'ringlets', outfit: 'gown', main: '#8a4aa0', second: '#f8f4ea', accent: '#e8c060', lace: true, hem: 0.29, scale: 0.96, shoe: '#5a2a4a'},
 
+  pakjoko: {skin: '#c98e66', hair: '#1c1612', hairStyle: 'part', hat: 'peci', hatCol: '#1d1b22', outfit: 'vest', main: '#b8582e', second: '#f2e6cc', accent: '#6a3a1e', pants: '#3a3a48', stache: 'thin', wide: 1.16, belly: 0.16, shoe: '#2a1d1a'},   // cast registry: Pak Joko
+  pakdarto: {skin: '#d6a078', hair: '#1c1612', hairStyle: 'slick', outfit: 'suit', main: '#3f7a6a', second: '#f2ecdc', accent: '#e8b830', pants: '#4a4a58', glasses: true, shoe: '#2a1d1a'},   // cast registry: Pak Darto
+  pakujang: {skin: '#c38a60', hair: '#dcd8d0', hairStyle: 'part', hat: 'peci', hatCol: '#f4f2ec', hatBand: '#d8d4c8', outfit: 'vest', main: '#5b7fb5', second: '#efe6d2', accent: '#2f6f73', pants: '#5a4a3a', scale: 0.95, shoe: '#3a2620'},   // cast registry: Pak Ujang
+  busri: {skin: '#d9a47c', hair: '#1c1416', hairStyle: 'bun', outfit: 'dress', main: '#c0507a', second: '#f6efe2', accent: '#7a2a4a', apron: true, dots: '#f2d0dc', shoe: '#4a2418'},   // cast registry: Bu Sri
+  rani: {skin: '#e2b089', hair: '#1c1416', hairStyle: 'bob', outfit: 'dress', main: '#fbfbf8', second: '#2c3d78', accent: '#1e2440', pants: '#2c3d78', scale: 0.84, headK: 1.08, shoe: '#1e1a20'},   // cast registry: Rani
+  ojek1: {skin: '#cf956c', hair: '#1c1612', hairStyle: 'part', hat: 'cap', hatCol: '#2a6a3a', outfit: 'suit', main: '#2a6a3a', second: '#f2ecdc', accent: '#e8c830', pants: '#2c3449', shoe: '#1a1a20'},   // cast registry: Pengendara motor biru
+  ojek2: {skin: '#d8a27a', hair: '#1c1612', hairStyle: 'slick', hat: 'cap', hatCol: '#c8302c', outfit: 'suit', main: '#e8b830', second: '#f2ecdc', accent: '#c8302c', pants: '#3a3a48', shoe: '#1a1a20'},   // cast registry: Pengendara motor merah
 };
 
 // ---------- SHAPE language per character (see review_shape/SHAPE_GUIDE.md) ----------
@@ -143,6 +152,13 @@ export const SHAPES: Record<Who, Shape> = {   // FACES: all heads are balls now 
   ambassador: {w: 1.05, h: 0.98, jaw: 0.14, sq: 2.4, sk: -0.02, lean: 0.0, tilt: 0.0},     // square, dignified
   footman:    {w: 0.97, h: 1.02, jaw: -0.04, sq: 2.2, sk: 0.0, lean: 0.0, tilt: 0.0},      // narrow, upright
 
+  pakjoko:   {w: 1.05, h: 0.97, jaw: 0.12, sq: 2.4, sk: 0.02, lean: 0.01, tilt: -0.06},   // cast registry: Pak Joko
+  pakdarto:  {w: 1, h: 1, jaw: 0, sq: 2.2, sk: -0.03, lean: -0.01, tilt: 0},   // cast registry: Pak Darto
+  pakujang:  {w: 1.02, h: 0.97, jaw: 0.08, sq: 2.2, sk: 0.02, lean: 0.02, tilt: 0.05},   // cast registry: Pak Ujang
+  busri:     {w: 1.02, h: 0.97, jaw: 0.06, sq: 2.05, sk: -0.02, lean: 0.01, tilt: 0},   // cast registry: Bu Sri
+  rani:      {w: 1, h: 0.99, jaw: -0.05, sq: 2, sk: 0.02, lean: 0, tilt: 0},   // cast registry: Rani
+  ojek1:     {w: 1.02, h: 0.98, jaw: 0.04, sq: 2.2, sk: 0.03, lean: 0, tilt: -0.1},   // cast registry: Pengendara motor biru
+  ojek2:     {w: 1, h: 0.99, jaw: 0, sq: 2.1, sk: -0.03, lean: 0, tilt: 0.12},   // cast registry: Pengendara motor merah
 };
 type Pt = [number, number];
 /** filled brush stroke along a quadratic curve p0-c-p1 with width w0 -> wm (middle) -> w1 (pointed or blunt ends) */
@@ -523,6 +539,7 @@ export function bodyTex(who: Who, view: View, kneel = false): PartTex {
       }
     } else if (L.outfit === 'dress') {
       if (L.dots) { g.fillStyle = L.dots; let r = 0; for (let y = top + 0.03; y < bot; y += 0.055, r++) for (let x = -0.33 + (r % 2) * 0.0325; x < 0.34; x += 0.065) { g.beginPath(); g.arc(x, y, 0.0085, 0, 7); g.fill(); } }
+      if (L.pants) { g.fillStyle = L.pants; g.fillRect(-0.5, -0.2, 1, 2); }   // OKSIGEN: two-piece school uniform (white blouse, navy skirt)
       // belt
       g.fillStyle = L.accent; g.fillRect(-0.5, -0.215, 1, 0.032); lineP([[-0.5, -0.215], [0.5, -0.215]], 0.006); lineP([[-0.5, -0.183], [0.5, -0.183]], 0.006);
       if (!back) { g.beginPath(); g.rect((side ? 0.1 : 0) - 0.022, -0.222, 0.044, 0.046); fillInk(g, '#f2e3c0', 0.005); }
@@ -941,6 +958,12 @@ function newHat(g: G, L: Look, view: View, rx: number, ry: number, by: number, c
       if (pl) { brush(g, [jx, jy], [jx - 0.04, jy - 0.16], [jx + 0.03, jy - 0.3], 0.03, 0.05, 0.01, INK); brush(g, [jx, jy], [jx - 0.04, jy - 0.16], [jx + 0.03, jy - 0.3], 0.018, 0.036, 0.004, pl); }
       g.beginPath(); ell(g, jx, jy, 0.03, 0.036); fillInk(g, band, 0.007); g.beginPath(); g.arc(jx - 0.008, jy - 0.01, 0.008, 0, 7); g.fillStyle = '#fff'; g.fill();
       for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; g.beginPath(); g.arc(jx + Math.cos(a) * 0.04, jy + Math.sin(a) * 0.046, 0.007, 0, 7); fillInk(g, '#fff8e8', 0.003); }
+      break;
+    }
+    case 'peci': {   // OKSIGEN: Indonesian peci / kopiah - flat-topped oval velvet cap, slightly narrower at the top
+      const C = () => { g.moveTo(-rx * 0.96, by + 0.03); g.lineTo(-rx * 0.86, by - 0.155); g.quadraticCurveTo(0, by - 0.18, rx * 0.86, by - 0.155); g.lineTo(rx * 0.96, by + 0.03); g.quadraticCurveTo(0, by + 0.055, -rx * 0.96, by + 0.03); g.closePath(); };
+      solid(C, col, '#a49cb4');
+      g.save(); g.beginPath(); C(); g.clip(); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-rx * 0.6, by - 0.17, rx * 0.22, 0.2); g.restore();
       break;
     }
     case 'morion': {
@@ -1525,10 +1548,10 @@ export function blushTex(): PartTex {
       for (let i = 0; i < 3; i++) { const x = s * 0.125 + (i - 1) * 0.016; g.beginPath(); g.moveTo(x + 0.006, -0.01); g.lineTo(x - 0.004, 0.01); g.lineWidth = 0.004; g.strokeStyle = 'rgba(214,80,100,.9)'; rawInk++; g.stroke(); rawInk--; } }
   });
 }
-export type PropK = 'drop' | 'hammer' | 'pistol' | 'rod' | 'glass' | 'bucket' | 'crucifix' | 'cup' | 'keg' | 'pencil' | 'suitcase' | 'cane' | 'papers';
+export type PropK = 'drop' | 'hammer' | 'pistol' | 'rod' | 'glass' | 'bucket' | 'crucifix' | 'cup' | 'keg' | 'pencil' | 'suitcase' | 'cane' | 'papers' | 'korek';
 /** hand props. Frame: origin = hand centre; +y = along the forearm (away from the elbow) for 'aligned' props; upright props are
  *  counter-rotated by the rig so +y is world-down. */
-export const PROP_UPRIGHT: Record<PropK, boolean> = {drop: true, hammer: false, pistol: false, rod: false, glass: true, bucket: true, crucifix: true, cup: true, keg: true, pencil: false, suitcase: true, cane: true, papers: true};
+export const PROP_UPRIGHT: Record<PropK, boolean> = {drop: true, hammer: false, pistol: false, rod: false, glass: true, bucket: true, crucifix: true, cup: true, keg: true, pencil: false, suitcase: true, cane: true, papers: true, korek: true};
 export function propTex(k: PropK): PartTex {
   if (k === 'crucifix') return mk('prop:crucifix', 0.34, 0.6, 0.17, 0.48, 1100, (g) => {   // gripped at the lower stem, cross stands up out of the fist (world-upright)
     g.save(); g.scale(1.5, 1.5);
@@ -1566,6 +1589,12 @@ export function propTex(k: PropK): PartTex {
       g.beginPath(); g.rect(0.012, 0.0, 0.02, 0.03); fillInk(g, '#c8a040', 0.005);
     }
     if (k === 'rod') { g.beginPath(); g.rect(-0.011, -0.12, 0.022, 0.66); fillInk(g, '#3a3640', 0.006); g.beginPath(); g.moveTo(-0.02, 0.54); g.lineTo(0, 0.62); g.lineTo(0.02, 0.54); g.closePath(); fillInk(g, '#e2b23a', 0.005); g.beginPath(); g.rect(-0.016, 0.525, 0.032, 0.02); fillInk(g, '#e2b23a', 0.004); }   // the same iron rod + gold tip as on the barn
+    if (k === 'korek') { // OKSIGEN: plastic gas lighter (korek gas) held upright in the fist, thumb wheel on top (drawn 1.6x so it reads in a MS)
+      g.save(); g.scale(1.6, 1.6); g.beginPath(); g.roundRect(-0.022, -0.09, 0.044, 0.12, 0.008); fillInk(g, '#e8402c', 0.006);
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-0.016, -0.085, 0.008, 0.1);
+      g.beginPath(); g.rect(-0.02, -0.115, 0.04, 0.026); fillInk(g, '#b8bcc4', 0.005);
+      g.beginPath(); g.arc(0.004, -0.12, 0.011, 0, 7); fillInk(g, '#5a5e66', 0.004); g.restore();
+    }
     if (k === 'cup') { // tin mug held in the fist, steam curl above
       const P = () => { g.moveTo(-0.045, -0.06); g.lineTo(0.045, -0.06); g.lineTo(0.04, 0.05); g.lineTo(-0.04, 0.05); g.closePath(); };
       g.beginPath(); P(); fillInk(g, '#c8ccd4', 0.007); g.beginPath(); g.ellipse(0, -0.06, 0.045, 0.012, 0, 0, 7); fillInk(g, '#5a3a22', 0.005);
@@ -1585,7 +1614,7 @@ export function propTex(k: PropK): PartTex {
 }
 /** VIDEO5: framing boxes for every hat: [top above the head centre (m, headK 1), half-width / rx]. camera.ts HAT_TOP/HAT_W should read this. */
 export const HAT_BOX: Record<string, [number, number]> = {fedora: [0.34, 1.4], boater: [0.3, 1.32], cloche: [0.33, 1.2], cap: [0.29, 1.15],
-  flatcap: [0.34, 1.2], saturno: [0.31, 1.62], tricorn: [0.35, 1.4], bonnet: [0.37, 1.25], kerchief: [0.36, 1.2], cavalier: [0.43, 1.6], crown: [0.49, 1.0], morion: [0.43, 1.5], jester: [0.45, 1.6], furhat: [0.55, 1.05], turban: [0.42, 1.2]};
+  flatcap: [0.34, 1.2], saturno: [0.31, 1.62], tricorn: [0.35, 1.4], bonnet: [0.37, 1.25], kerchief: [0.36, 1.2], cavalier: [0.43, 1.6], crown: [0.49, 1.0], morion: [0.43, 1.5], jester: [0.45, 1.6], furhat: [0.55, 1.05], turban: [0.42, 1.2], peci: [0.3, 1.0]};
 /** VIDEO5: big hair (wigs) framing: [top above the head centre, half-width / rx] */
 export const HAIR_BOX: Record<string, [number, number]> = {curls: [0.29, 1.25], bigwig: [0.39, 1.48], ringlets: [0.29, 1.2], powder: [0.38, 1.42]};
 
