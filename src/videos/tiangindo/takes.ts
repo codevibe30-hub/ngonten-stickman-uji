@@ -4,14 +4,14 @@ export const PROPS: Props = {rod: [[1.8, 4.2, -1.4], [0.7, 2.6, 0.7]], rodTip: [
 export const TAKES: Take[] = [
   {name: 'pasang', why: 'Wiryo (Pak Joko) + warga di halaman warung kampung, lalu tiang besi di atap seng', keys: [
     K(R.pasang, ['pakjoko', 'pakdarto', 'pakujang'], 'MS', 8, 3, 44, {push: 1.05}),
-    K(R.pasang + 5, 'prop:rod', 'MS', 10, 0, 42, {move: 'arc', lead: 0.8, dur: 1.4, push: 1.05})]},
+    K(R.pasang + 5, 'prop:rod', 'MS', -14, 0, 42, {move: 'arc', lead: 0.8, dur: 1.4, push: 1.05})]},
   {name: 'ejek', why: 'tetangga mengejek di depan warung, Wiryo menjawab', keys: [
     K(R.ejek, ['pakjoko', 'pakdarto', 'pakujang'], 'MS', 8, 3, 42, {push: 1.06}),
     K(R.ejek + 6, ['pakdarto', 'pakujang'], 'MCU', 6, 2, 40, {move: 'arc', lead: 0.6, dur: 1.2, push: 1.05})]},
   {name: 'badai', why: 'badai malam di kampung, warga diam', keys: [
     K(R.badai, ['pakjoko', 'pakdarto', 'pakujang'], 'MS', 10, 3, 44, {push: 1.06})]},
   {name: 'sambar', why: 'petir menyambar tiang besi di atap, lalu reaksi warga', keys: [
-    K(R.sambar, 'prop:rod', 'MS', 8, 0, 44, {push: 1.06}),
+    K(R.sambar, 'prop:rod', 'MS', -12, 0, 44, {push: 1.06}),
     K(R.sambar + 4.5, ['pakjoko', 'pakdarto', 'pakujang'], 'MS', 8, 3, 42, {move: 'arc', lead: 0.6, dur: 1.2, push: 1.05})]},
   {name: 'besok', why: 'pagi kampung, tiga tetangga bawa besi yang sama', keys: [
     K(R.besok, ['pakjoko', 'pakdarto', 'pakujang', 'busri'], 'MS', 6, 3, 44, {push: 1.07})]},
