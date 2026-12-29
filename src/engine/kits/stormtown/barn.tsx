@@ -117,7 +117,7 @@ export const ROD_RIM = {col: {value: new THREE.Color('#ffe2b0')}, k: {value: 0.8
 let rodMat: THREE.MeshToonMaterial | null = null;
 export function rodIron() {
   if (rodMat) return rodMat;
-  const m = toon('rodIron', {color: '#3a3850', ink: '#0e0c18'}); const prev = m.onBeforeCompile;
+  const m = toon('rodIron', {color: '#6a708c', ink: '#0e0c18', emissive: '#2c3248'}); const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.uRimC = ROD_RIM.col; sh.uniforms.uRimK = ROD_RIM.k;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRimC; uniform float uRimK;')
       .replace('#include <dithering_fragment>', 'float rimF = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2); gl_FragColor.rgb += uRimC * rimF * uRimK;\n#include <dithering_fragment>'); };
