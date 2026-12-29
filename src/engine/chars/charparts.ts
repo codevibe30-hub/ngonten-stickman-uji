@@ -10,8 +10,8 @@ export const SK = {
   T: 0.18, S: 0.18, FH: 0.035,          // FACES: thigh, shin, ankle height - legs ~0.8 head heights (RC 0.6-0.9; was 0.30/0.29 = 1.3-1.6)
   HX: 0.06,                             // hip half spacing (front view; narrower body)
   NECK: 0.49, HC: 0.205,                // neck pivot above hips, head centre above neck
-  SX: 0.135, SY: 0.375,                 // shoulder (front view) relative to hips (arms hug the narrower body)
-  UA: 0.215, FA: 0.2,                   // upper arm, forearm (hands hang at the hip line, not the knees)
+  SX: 0.145, SY: 0.44,                  // v5 Baginda Raja: pangkal lengan tepat di garis bahu (sejajar atas torso terlihat, bukan di bawah bahu)
+  UA: 0.19, FA: 0.175,                  // v5: lengan lebih proporsional vs torso/kepala, tangan idle jatuh sekitar pinggul
   RX: 0.258, RY: 0.252,                 // FACES: head radii - white ball, h:w ~0.96 after SHAPES (RC 0.9-1.05)
   TOP: 0.56, BOT: 0.075,                // body top above hips / bottom below hips
 };
@@ -361,7 +361,7 @@ export type InkFill = ReturnType<typeof primTex>;
 
 /** a limb segment hanging DOWN from its pivot (length len). kinds: arm / leg / bigU (strong upper arm) / bigF */
 // SHAPE: limbs taper toward the extremity (thigh 32->28 mm, shin 28->23, upper arm 27->23, forearm 23->19); widths match at the joints
-const LIMB_W: Record<string, [number, number]> = {leg: [0.032, 0.028], shin: [0.028, 0.023], arm: [0.027, 0.023], fore: [0.023, 0.019], bigU: [0.095, 0.08], bigF: [0.082, 0.062], sleeveU: [0.042, 0.037], sleeveF: [0.037, 0.03]};
+const LIMB_W: Record<string, [number, number]> = {leg: [0.032, 0.028], shin: [0.028, 0.023], arm: [0.027, 0.023], fore: [0.023, 0.019], bigU: [0.095, 0.08], bigF: [0.082, 0.062], sleeveU: [0.05, 0.044], sleeveF: [0.044, 0.036]};
 export function limbTex(kind: 'arm' | 'fore' | 'leg' | 'shin' | 'bigU' | 'bigF' | 'sleeveU' | 'sleeveF', len: number, skin = '#f2d6bd', roll = '#efe2c4'): InkFill {
   const [w, w1] = LIMB_W[kind];
   const col = kind === 'bigU' || kind === 'bigF' || kind === 'sleeveU' || kind === 'sleeveF' ? skin : LIMB;
@@ -372,7 +372,7 @@ export function limbTex(kind: 'arm' | 'fore' | 'leg' | 'shin' | 'bigU' | 'bigF' 
     const f = t.fill;
     t.fill = mk(`limb:sleeveU:${len.toFixed(3)}:${col}:merge-shoulder`, f.w, f.h, f.ax, f.ay, 900, (g) => {
       prims(g, ps, col, 0);
-      prims(g, [{e: [0, 0.014, w * 0.6, 0.042, 0]}], col, 0); // bahu fill sewarna baju melebar menyatu torso, tanpa ink
+      prims(g, [{e: [0, 0.0, w * 0.72, 0.045, 0]}], col, 0); // v5: fill bahu tepat di pivot bahu, sewarna baju menyatu torso, tanpa ink
     });
     const ink = t.ink;
     t.ink = mk(`limb:sleeveU:${len.toFixed(3)}:${col}:no-root-outline`, ink.w, ink.h, ink.ax, ink.ay, 900, (g) => {
