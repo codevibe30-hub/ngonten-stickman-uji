@@ -11,26 +11,26 @@ export function stage(f: number): Stage {
   const s = shotAt(f), lf = s.lf, P: PersonP[] = [];
   switch (s.name) {
     case 'pasang':
-      P.push({who: 'pakjoko', p: W, seed: 1, laughStyle: 3, ...seq(lf, [[0, 'present', 'proud'], [120, 'idle', 'calm']]), gaze: 'cam'});
-      P.push({who: 'pakdarto', p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', act: 'idle', expr: 'happy'});
-      P.push({who: 'pakujang', p: N2, seed: 3, act: 'idle', expr: 'calm'}); break;
+      P.push({who: 'pakjoko', sleeve: true, p: W, seed: 1, laughStyle: 3, ...seq(lf, [[0, 'present', 'proud'], [120, 'idle', 'calm']]), gaze: 'cam'});
+      P.push({who: 'pakdarto', sleeve: true, p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', act: 'idle', expr: 'happy'});
+      P.push({who: 'pakujang', sleeve: true, p: N2, seed: 3, act: 'idle', expr: 'calm'}); break;
     case 'ejek':
-      P.push({who: 'pakjoko', p: W, seed: 1, laughStyle: 3, ...seq(lf, [[0, 'idle', 'calm'], [200, 'present', 'proud']]), gaze: 'cam'});
-      P.push({who: 'pakdarto', p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', ...seq(lf, [[0, 'laugh', 'laugh'], [150, 'idle', 'smirk']])});
-      P.push({who: 'pakujang', p: N2, seed: 3, ...seq(lf, [[0, 'idle', 'grin'], [90, 'laugh', 'laugh'], [180, 'idle', 'happy']])}); break;
+      P.push({who: 'pakjoko', sleeve: true, p: W, seed: 1, laughStyle: 3, ...seq(lf, [[0, 'idle', 'calm'], [200, 'present', 'proud']]), gaze: 'cam'});
+      P.push({who: 'pakdarto', sleeve: true, p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', ...seq(lf, [[0, 'laugh', 'laugh'], [150, 'idle', 'smirk']])});
+      P.push({who: 'pakujang', sleeve: true, p: N2, seed: 3, ...seq(lf, [[0, 'idle', 'grin'], [90, 'laugh', 'laugh'], [180, 'idle', 'happy']])}); break;
     case 'badai':
-      P.push({who: 'pakjoko', p: W, seed: 1, laughStyle: 3, act: 'idle', expr: 'calm', gaze: 'cam'});
-      P.push({who: 'pakdarto', p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', ...seq(lf, [[0, 'idle', 'worried'], [150, 'idle', 'calm']])});
-      P.push({who: 'pakujang', p: N2, seed: 3, act: 'idle', expr: 'worried'}); break;
+      P.push({who: 'pakjoko', sleeve: true, p: W, seed: 1, laughStyle: 3, act: 'idle', expr: 'calm', gaze: 'cam'});
+      P.push({who: 'pakdarto', sleeve: true, p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', ...seq(lf, [[0, 'idle', 'worried'], [150, 'idle', 'calm']])});
+      P.push({who: 'pakujang', sleeve: true, p: N2, seed: 3, act: 'idle', expr: 'worried'}); break;
     case 'sambar':
-      P.push({who: 'pakjoko', p: W, seed: 1, laughStyle: 3, ...seq(lf, [[0, 'idle', 'startled'], [60, 'present', 'proud']]), gaze: 'cam'});
-      P.push({who: 'pakdarto', p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', ...seq(lf, [[0, 'idle', 'jawDrop'], [90, 'idle', 'worried']])});
-      P.push({who: 'pakujang', p: N2, seed: 3, ...seq(lf, [[0, 'idle', 'dumbstruck'], [90, 'idle', 'worried']])}); break;
+      P.push({who: 'pakjoko', sleeve: true, p: W, seed: 1, laughStyle: 3, ...seq(lf, [[0, 'idle', 'startled'], [60, 'present', 'proud']]), gaze: 'cam'});
+      P.push({who: 'pakdarto', sleeve: true, p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', ...seq(lf, [[0, 'idle', 'jawDrop'], [90, 'idle', 'worried']])});
+      P.push({who: 'pakujang', sleeve: true, p: N2, seed: 3, ...seq(lf, [[0, 'idle', 'dumbstruck'], [90, 'idle', 'worried']])}); break;
     case 'besok':
-      P.push({who: 'pakjoko', p: W, seed: 1, laughStyle: 3, ...seq(lf, [[0, 'present', 'happy'], [180, 'wave', 'happy']]), gaze: 'cam'});
-      P.push({who: 'pakdarto', p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', act: 'present', expr: 'happy'});
-      P.push({who: 'pakujang', p: N2, seed: 3, act: 'present', expr: 'happy'});
-      P.push({who: 'busri', p: N3, seed: 4, act: 'present', expr: 'happy'}); break;
+      P.push({who: 'pakjoko', sleeve: true, p: W, seed: 1, laughStyle: 3, ...seq(lf, [[0, 'present', 'happy'], [180, 'wave', 'happy']]), gaze: 'cam'});
+      P.push({who: 'pakdarto', sleeve: true, p: N1, seed: 2, laughStyle: 2, prop: 'cup', propHand: 'R', act: 'present', expr: 'happy'});
+      P.push({who: 'pakujang', sleeve: true, p: N2, seed: 3, act: 'present', expr: 'happy'});
+      P.push({who: 'busri', sleeve: true, p: N3, seed: 4, act: 'present', expr: 'happy'}); break;
   }
   autoGaze(P, []);
   return {people: P, carts: [], extra: [], cars: [], meters: [], things: {}, clock: 17 + f / 30 / 120, nStoryCars: 0};
