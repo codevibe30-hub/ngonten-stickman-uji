@@ -62,7 +62,7 @@ export const Caption: React.FC<{rt: number; width: number; height: number; S?: S
   // v5 karaoke 1 jajar: kata yang sedang diucapkan ke-highlight kuning mengikuti timing VO
   const karaoke = WORDS.slice(a, b + 1).map((w, i) => {
     const on = t >= w[1] && t < w[2] + 0.08;
-    return <span key={i} style={{color: on ? '#ffd83a' : '#fff', display: 'inline-block', transform: on ? 'scale(1.14)' : 'scale(1)', marginRight: i < b - a ? '0.28em' : 0}}>{w[0].toLowerCase()}</span>;
+    return <span key={i} style={{color: on ? '#ffd83a' : '#fff', display: 'inline-block', marginRight: i < b - a ? '0.42em' : 0}}>{w[0].toLowerCase()}</span>;
   });
   const CS = CSTY;
   return <div style={{position: 'absolute', left: 0, right: 0, top: height * pl.y, transform: 'translateY(-50%)', textAlign: 'center', fontFamily: CS.font ?? 'Impact, "Arial Black", sans-serif',
