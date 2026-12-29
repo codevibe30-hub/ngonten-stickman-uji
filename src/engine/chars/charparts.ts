@@ -10,8 +10,8 @@ export const SK = {
   T: 0.18, S: 0.18, FH: 0.035,          // FACES: thigh, shin, ankle height - legs ~0.8 head heights (RC 0.6-0.9; was 0.30/0.29 = 1.3-1.6)
   HX: 0.06,                             // hip half spacing (front view; narrower body)
   NECK: 0.49, HC: 0.205,                // neck pivot above hips, head centre above neck
-  SX: 0.135, SY: 0.375,                  // v5 Baginda Raja: pangkal lengan tepat di garis bahu (sejajar atas torso terlihat, bukan di bawah bahu)
-  UA: 0.215, FA: 0.2,                  // v5: lengan lebih proporsional vs torso/kepala, tangan idle jatuh sekitar pinggul
+  SX: 0.145, SY: 0.44,                  // v5 Baginda Raja: pangkal lengan tepat di garis bahu (sejajar atas torso terlihat, bukan di bawah bahu)
+  UA: 0.19, FA: 0.175,                  // v5: lengan lebih proporsional vs torso/kepala, tangan idle jatuh sekitar pinggul
   RX: 0.258, RY: 0.252,                 // FACES: head radii - white ball, h:w ~0.96 after SHAPES (RC 0.9-1.05)
   TOP: 0.56, BOT: 0.075,                // body top above hips / bottom below hips
 };
