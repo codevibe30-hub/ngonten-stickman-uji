@@ -1,7 +1,8 @@
 import React from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
-import {Warung, Bench, Gerobak, Surroundings, Motor} from '../../engine/kits/kampung/world';
+import {Warung, Bench, Gerobak, Surroundings, Motor, KM} from '../../engine/kits/kampung/world';
+import {Ink, M, G, Tb} from '../../engine/kits/royalcourt/mats';
 import {LooseRod, Atmos, Rain, Bolt, Current, type Look} from '../../engine/kits/stormtown';
 import {SHOT_REAL} from './timeline';
 import type {Stage} from './stage';
@@ -46,6 +47,69 @@ const Gloss: React.FC<{t: number; strike: number; wet: boolean}> = ({t, strike, 
   </>);
 };
 
+
+// v5 Baginda Raja: background 3D detail berlapis, jangan terlihat kosong (aset kampung kit sendiri, three.js)
+const Detail: React.FC<{t: number}> = ({t}) => {
+  const m = KM();
+  const house = (x: number, z: number, wall: THREE.Material, s = 1) => (
+    <group position={[x, 0, z]} scale={[s, s, s]}>
+      <M m={wall} p={[0, 1.35, 0]} s={[3.4, 2.7, 2.6]} />
+      <M m={m.tile} p={[0, 3.05, -0.75]} s={[3.9, 0.09, 1.9]} r={[-0.52, 0, 0]} />
+      <M m={m.tile} p={[0, 3.05, 0.75]} s={[3.9, 0.09, 1.9]} r={[0.52, 0, 0]} />
+      <M m={m.door} p={[-0.8, 0.95, 1.33]} s={[0.8, 1.9, 0.07]} />
+      <M m={m.frame} p={[0.75, 1.55, 1.33]} s={[1.05, 0.85, 0.06]} /><M m={m.win} p={[0.75, 1.55, 1.37]} s={[0.9, 0.7, 0.05]} />
+      <M m={m.fence} p={[0, 0.42, 1.75]} s={[3.4, 0.06, 0.05]} />
+      {Array.from({length: 9}, (_, j) => <M key={j} m={m.fence} p={[-1.55 + j * 0.39, 0.4, 1.75]} s={[0.07, 0.8, 0.05]} sh={false} />)}
+    </group>);
+  const banana = (x: number, z: number, s = 1) => (
+    <group position={[x, 0, z]} scale={[s, s, s]}>
+      <M g={G.cyl} m={m.trunk} p={[0, 1.15, 0]} s={[0.14, 2.3, 0.14]} />
+      {Array.from({length: 7}, (_, j) => <mesh key={j} geometry={G.plane} material={m.leaf} position={[0, 2.35, 0]} rotation={[0.85 + 0.06 * Math.sin(t * 1.2 + j), j / 7 * Math.PI * 2, 0]} scale={[0.62, 1.85, 1]} castShadow />)}
+      <M g={G.sph} m={m.box1} p={[0.22, 1.85, 0.15]} s={[0.16, 0.28, 0.16]} />
+    </group>);
+  return <Ink><group>
+    {/* background jauh: bukit + awan 3D + rumah kampung lain */}
+    {[-16, -6, 5, 15].map((x, i) => <M key={'hill' + i} g={G.sph} m={i % 2 ? m.hill : m.hillFar} p={[x, -2.6, -24 - i * 2]} s={[11, 6.5, 5]} sh={false} />)}
+    {[[-9, 8.6, -16], [-2, 9.6, -18], [6, 8.8, -16], [12, 10, -19]].map(([x, y, z], i) => (
+      <group key={'cloud' + i} position={[x + Math.sin(t * 0.12 + i) * 0.5, y, z]}>
+        <M g={G.sph} m={m.frame} p={[0, 0, 0]} s={[2.6, 0.85, 1.1]} sh={false} />
+        <M g={G.sph} m={m.frame} p={[1.5, 0.3, 0]} s={[1.7, 0.75, 1]} sh={false} />
+        <M g={G.sph} m={m.frame} p={[-1.6, 0.2, 0]} s={[1.5, 0.65, 1]} sh={false} />
+      </group>))}
+    {house(-6.4, -2.6, m.wallMint)} {house(6.6, -2.8, m.wallYel, 0.94)} {house(-11, -5, m.wallPink, 1.05)} {house(11.4, -5.4, m.wallBlue, 1.02)}
+    {/* midground: pohon pisang/kelapa, tiang listrik + kabel, jemuran, tumpukan kayu, ember */}
+    {banana(-4.55, 0.6, 1.05)} {banana(4.7, -0.4, 0.95)} {banana(-8.6, 2.2, 1.15)}
+    <group position={[8.4, 0, -3]}><Tb a={[0, 0, 0]} b={[0.7, 7.6, 0.2]} r={0.17} m={m.trunk} />
+      {Array.from({length: 7}, (_, j) => <mesh key={j} geometry={G.plane} material={m.leaf} position={[0.7, 7.6, 0.2]} rotation={[1.1, j / 7 * Math.PI * 2, 0]} scale={[0.65, 2.6, 1]} />)}</group>
+    {[[-5.6, 2.75], [5.9, 2.75]].map(([x, z], i) => <group key={'pole' + i}>
+      <M g={G.cyl8} m={m.pole} p={[x, 3.4, z]} s={[0.1, 6.8, 0.1]} /><M m={m.pole} p={[x, 6.35, z]} s={[1.35, 0.09, 0.09]} />
+      <M g={G.cyl} m={m.frame} p={[x - 0.45, 6.18, z]} s={[0.07, 0.18, 0.07]} /><M g={G.cyl} m={m.frame} p={[x + 0.45, 6.18, z]} s={[0.07, 0.18, 0.07]} />
+    </group>)}
+    <Tb a={[-5.6, 6.3, 2.75]} b={[0, 5.75, 2.55]} r={0.016} m={m.cable} /><Tb a={[0, 5.75, 2.55]} b={[5.9, 6.3, 2.75]} r={0.016} m={m.cable} />
+    <Tb a={[-5.6, 6.05, 2.85]} b={[5.9, 6.05, 2.85]} r={0.013} m={m.cable} />
+    {/* jemuran samping warung */}
+    <Tb a={[-4.7, 2.05, 1.9]} b={[-3.75, 2.05, 1.9]} r={0.012} m={m.cable} />
+    {[m.box3, m.frame, m.box2, m.box1].map((mm, i) => <M key={'jemur' + i} m={mm} p={[-4.55 + i * 0.24, 1.78, 1.9]} s={[0.2, 0.52, 0.03]} r={[0, 0.12 * Math.sin(t * 1.6 + i), 0]} />)}
+    {/* prop kecil: tumpukan kayu, ember, pot tanaman, papan */}
+    {[0, 1, 2, 3].map((i) => <M key={'kayu' + i} g={G.cyl} m={m.post} p={[3.95, 0.13 + (i > 1 ? 0.2 : 0), 1.55 + (i % 2) * 0.22]} s={[0.09, 0.95, 0.09]} r={[0, 0, Math.PI / 2]} />)}
+    <M g={G.cyl} m={m.box2} p={[-3.35, 0.2, 2.25]} s={[0.21, 0.4, 0.21]} />
+    <M g={G.cyl} m={m.box3} p={[3.35, 0.17, 2.35]} s={[0.19, 0.34, 0.19]} />
+    <M g={G.sph} m={m.leaf} p={[3.35, 0.52, 2.35]} s={[0.34, 0.3, 0.34]} />
+    <M m={m.plankD} p={[-3.85, 0.75, 2.55]} s={[0.62, 0.85, 0.05]} r={[0, 0.35, 0]} />
+    {/* foreground: pagar bambu rendah sisi frame, tanaman, batu + marka jalan (tengah tetap bersih buat karakter/caption) */}
+    {[-4.6, -4.15, -3.7, 3.7, 4.15, 4.6].map((x, i) => <M key={'pagar' + i} g={G.cyl8} m={m.bench} p={[x, 0.42, 3.05]} s={[0.045, 0.84, 0.045]} />)}
+    <M m={m.bench} p={[-4.15, 0.68, 3.05]} s={[1.15, 0.06, 0.06]} /><M m={m.bench} p={[4.15, 0.68, 3.05]} s={[1.15, 0.06, 0.06]} />
+    {[[-3.1, 3.7], [3.25, 3.9], [-4.3, 4.6], [4.45, 4.8]].map(([x, z], i) => <group key={'tanaman' + i} position={[x, 0, z]}>
+      <M g={G.sph} m={m.leaf} p={[0, 0.3, 0]} s={[0.42, 0.34, 0.42]} />
+      <M g={G.sph} m={m.box3} p={[0.22, 0.48, 0.18]} s={[0.07, 0.07, 0.07]} /><M g={G.sph} m={m.box1} p={[-0.2, 0.52, 0.15]} s={[0.06, 0.06, 0.06]} />
+    </group>)}
+    {[[-2.2, 4.4], [0.4, 5.1], [2.6, 4.5], [-0.9, 6.3], [1.7, 6.8]].map(([x, z], i) =>
+      <M key={'marka' + i} m={m.frame} p={[x, 0.03, z]} s={[1.15, 0.025, 0.17]} r={[0, 0.12 * (i % 2 ? 1 : -1), 0]} sh={false} />)}
+    {[[-3.6, 5.4], [3.8, 5.9], [-1.8, 7.2]].map(([x, z], i) =>
+      <M key={'batu' + i} g={G.sph} m={m.curb} p={[x, 0.09, z]} s={[0.3, 0.16, 0.24]} />)}
+  </group></Ink>;
+};
+
 export const SetBefore: React.FC<P> = ({f}) => {
   const t = f / 30;
   const strike = SHOT_REAL.sambar + 0.7;
@@ -55,6 +119,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
   return (<>
     <Atmos look={lookAt(t)} t={t} flash={flash} flashAt={[ROD.x, ROD.tip, ROD.z]} shadowAt={[0, 2, 0]} shadowR={18} />
     <Surroundings t={t} />
+    <Detail t={t} />
     <Warung clockSec={t} />
     <Bench />
     <Gerobak flame={storm ? 0 : 0.7} gas={0} knob={storm ? 1 : 0} t={t} />
