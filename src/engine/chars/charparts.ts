@@ -1611,7 +1611,7 @@ export function propTex(k: PropK): PartTex {
     }
     if (k === 'cup') { // tin mug held in the fist, steam curl above
       const P = () => { g.moveTo(-0.045, -0.06); g.lineTo(0.045, -0.06); g.lineTo(0.04, 0.05); g.lineTo(-0.04, 0.05); g.closePath(); };
-      g.beginPath(); P(); fillInk(g, '#c8ccd4', 0.007); g.beginPath(); g.ellipse(0, -0.06, 0.045, 0.012, 0, 0, 7); fillInk(g, '#5a3a22', 0.005);
+      g.beginPath(); P(); fillInk(g, '#dde2ea', 0.007); g.save(); g.beginPath(); P(); g.clip(); g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(-0.032, -0.06, 0.016, 0.11); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0.012, -0.06, 0.009, 0.11); g.fillStyle = 'rgba(40,50,80,.35)'; g.fillRect(0.03, -0.06, 0.014, 0.11); g.restore(); // v5 gelas super mengkilat g.beginPath(); g.ellipse(0, -0.06, 0.045, 0.012, 0, 0, 7); fillInk(g, '#5a3a22', 0.005);
       g.beginPath(); g.arc(0.055, -0.005, 0.025, -1.4, 1.4); g.lineWidth = 0.009; g.strokeStyle = INK; g.stroke();
       brush(g, [0.0, -0.08], [0.02, -0.11], [-0.01, -0.15], 0.002, 0.006, 0.001, 'rgba(255,255,255,.8)');
     }
