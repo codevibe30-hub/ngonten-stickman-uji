@@ -119,7 +119,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
   return (<>
     <Atmos look={lookAt(t)} t={t} flash={flash} flashAt={[ROD.x, ROD.tip, ROD.z]} shadowAt={[0, 2, 0]} shadowR={18} />
     <Surroundings t={t} />
-    <Detail t={t} />
+    {false && <Detail t={t} />}
     <Warung clockSec={t} />
     <Bench />
     <Gerobak flame={storm ? 0 : 0.7} gas={0} knob={storm ? 1 : 0} t={t} />
