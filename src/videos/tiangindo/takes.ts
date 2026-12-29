@@ -15,7 +15,8 @@ export const TAKES: Take[] = [
     K(R.sambar, ['pakjoko', 'pakdarto', 'prop:rod'], 'MS', 8, 2, 44, {push: 1.12, creep: 7}),
     K(R.sambar + 4.5, ['pakjoko', 'pakdarto', 'pakujang'], 'MS', 8, 3, 42, {move: 'arc', lead: 0.3, dur: 0.6, push: 1.10, creep: 7})]},
   {name: 'besok', why: 'pagi kampung, tiga tetangga bawa besi yang sama', keys: [
-    K(R.besok, ['pakjoko', 'pakdarto', 'pakujang', 'busri'], 'MS', 6, 3, 44, {push: 1.14, creep: 7})]},
+    K(R.besok, ['pakjoko', 'pakdarto', 'pakujang', 'busri'], 'MS', 6, 3, 44, {push: 1.14, creep: 7}),
+    K(R.besok + 10.8, ['pakjoko', 'pakdarto', 'pakujang'], 'MS', 8, 3, 44, {move: 'arc', lead: 0.35, dur: 0.7, push: 1.10, creep: 7})]}, // loop: framing akhir = awal
 ];
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];

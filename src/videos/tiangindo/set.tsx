@@ -6,7 +6,7 @@ import {Ink, M, G, Tb} from '../../engine/kits/royalcourt/mats';
 import {LooseRod, Atmos, Rain, Bolt, Current, type Look} from '../../engine/kits/stormtown';
 import {SHOT_REAL} from './timeline';
 import type {Stage} from './stage';
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'tiangbesi/voice.wav', bed: null};
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'tiangbesi/mix.wav', bed: null};
 export const useSetData = () => null;
 type P = {d: null; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 // tiang besi di atap seng lumbung/warung kampung: pangkal di bubungan, ujung jauh di atas atap
@@ -126,6 +126,13 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <Motor p={[-3.5, 0, 2.9]} ry={0.15} col="#2a5fa8" run={0} spin={0} t={t} id={1} />
     <LooseRod p={[ROD.x, ROD.base, ROD.z]} len={2.2} k={1.3} />
     <Gloss t={t} strike={strike} wet={t >= SHOT_REAL.badai} />
+
+    {/* v5: lampu warung nyala pas badai (cahaya sore->malam mengikuti cerita) */}
+    {storm && <>
+      <pointLight position={[0, 2.35, 1.2]} intensity={28} distance={9} decay={1.8} color="#ffb45c" />
+      <mesh position={[0, 2.42, 1.55]}><sphereGeometry args={[0.09, 16, 12]} /><meshBasicMaterial color={new THREE.Color(3.2, 2.1, 0.9)} toneMapped={false} /></mesh>
+      <Streak p={[0, 2.42, 1.62]} s={[0.55, 0.55]} m={GM.soft} />
+    </>}
     {storm && <Rain t={t} intensity={0.85} at={[0, 6, 0]} radius={14} floorY={0} />}
     {distant.map((s, i) => t >= s && t < s + 0.7 ? <Bolt key={i} from={[-5 + i * 5, 13, 1.2]} to={[-5 + i * 5, 2.4, 1.2]} t={t - s} seed={11 + i} /> : null)}
     {t >= strike && t < strike + 0.9 && <Bolt from={[ROD.x + 1.2, ROD.tip + 7, ROD.z]} to={[ROD.x, ROD.tip, ROD.z]} t={t - strike} seed={7} width={1.5} />}

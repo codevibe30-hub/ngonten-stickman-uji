@@ -59,8 +59,13 @@ export const Caption: React.FC<{rt: number; width: number; height: number; S?: S
   if (t > Math.min(end, next)) return null;
   const pl = captionPlace(ci); if (pl.hide) return null;
   const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').toLowerCase(), k = width / 1080;
+  // v5 karaoke 1 jajar: kata yang sedang diucapkan ke-highlight kuning mengikuti timing VO
+  const karaoke = WORDS.slice(a, b + 1).map((w, i) => {
+    const on = t >= w[1] && t < w[2] + 0.08;
+    return <span key={i} style={{color: on ? '#ffd83a' : '#fff', display: 'inline-block', transform: on ? 'scale(1.14)' : 'scale(1)'}}>{w[0].toLowerCase()}{i < b - a ? '\u00a0' : ''}</span>;
+  });
   const CS = CSTY;
   return <div style={{position: 'absolute', left: 0, right: 0, top: height * pl.y, transform: 'translateY(-50%)', textAlign: 'center', fontFamily: CS.font ?? 'Impact, "Arial Black", sans-serif',
-    fontSize: (CS.size ?? 74) * k, fontWeight: CS.weight ?? 400, lineHeight: 1.02, color: '#fff', WebkitTextStroke: `${(CS.stroke ?? 11) * k}px #1b1426`, paintOrder: 'stroke fill', padding: `0 ${50 * k}px`,
-    textShadow: `0 ${(CS.shadow ?? 4) * k}px ${(CS.shadow ?? 4) * 2.5 * k}px rgba(20,10,30,${CS.shadowA ?? 0.45})`}}>{CS.upper ? txt.toUpperCase() : CS.keepCase ? WORDS.slice(a, b + 1).map((w) => w[0]).join(' ') : CS.proper ? txt.replace(/[a-z]+/g, (w) => (CS.proper!.includes(w) ? w[0].toUpperCase() + w.slice(1) : w)) : txt}</div>;
+    fontSize: Math.min((CS.size ?? 74), 62) * k, whiteSpace: 'nowrap', fontWeight: CS.weight ?? 400, lineHeight: 1.02, color: '#fff', WebkitTextStroke: `${(CS.stroke ?? 11) * k}px #1b1426`, paintOrder: 'stroke fill', padding: `0 ${50 * k}px`,
+    textShadow: `0 ${(CS.shadow ?? 4) * k}px ${(CS.shadow ?? 4) * 2.5 * k}px rgba(20,10,30,${CS.shadowA ?? 0.45})`}}>{karaoke}</div>;
 };
