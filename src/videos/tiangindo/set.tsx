@@ -125,7 +125,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <Gerobak flame={storm ? 0 : 0.7} gas={0} knob={storm ? 1 : 0} t={t} />
     <Motor p={[-3.5, 0, 2.9]} ry={0.15} col="#2a5fa8" run={0} spin={0} t={t} id={1} />
     <LooseRod p={[ROD.x, ROD.base, ROD.z]} len={2.2} k={1.3} />
-    <Gloss t={t} strike={strike} wet={t >= SHOT_REAL.badai} />
+    {false && <Gloss t={t} strike={strike} wet={t >= SHOT_REAL.badai} />}
 
     {/* v5: lampu warung nyala pas badai (cahaya sore->malam mengikuti cerita) */}
     {storm && <>
