@@ -368,6 +368,20 @@ export function limbTex(kind: 'arm' | 'fore' | 'leg' | 'shin' | 'bigU' | 'bigF' 
   const ps: Prim[] = [{t: [0, 0, 0, len, w, w1]}];
   if (kind === 'bigU') ps.push({e: [0.012, len * 0.45, 0.058, 0.08, 0]});   // biceps bulge
   const t = primTex(`limb:${kind}:${len.toFixed(3)}:${col}`, ps, col, LIMB_INK, [-w, -w / 2, w + 0.06, len + w / 2]);
+  if (kind === 'sleeveU') { // v4 Baginda Raja: outline pangkal lengan dihilangkan, sleeve menyatu badan; ink hanya mulai 45mm dari bahu, outline sisi+ujung lengan tetap
+    const f = t.fill;
+    t.fill = mk(`limb:sleeveU:${len.toFixed(3)}:${col}:merge-shoulder`, f.w, f.h, f.ax, f.ay, 900, (g) => {
+      prims(g, ps, col, 0);
+      prims(g, [{e: [0, 0.014, w * 0.6, 0.042, 0]}], col, 0); // bahu fill sewarna baju melebar menyatu torso, tanpa ink
+    });
+    const ink = t.ink;
+    t.ink = mk(`limb:sleeveU:${len.toFixed(3)}:${col}:no-root-outline`, ink.w, ink.h, ink.ax, ink.ay, 900, (g) => {
+      g.save(); g.beginPath(); g.rect(-0.12, 0.045, 0.3, len); g.clip();
+      prims(g, ps, INK, LIMB_INK * 0.58);
+      g.save(); g.translate(-LIMB_INK * 0.38, LIMB_INK * 0.6); prims(g, ps, INK, LIMB_INK * 0.6); g.restore();
+      g.restore();
+    });
+  }
   if (kind === 'sleeveF' && roll) { // VIDEO5 rolled shirt cuff at the elbow end of a bare forearm
     const f = t.fill; t.fill = mk(`limb:sleeveF:${len.toFixed(3)}:${col}:${roll}`, f.w, f.h, f.ax, f.ay, 900, (g) => {
       prims(g, ps, col, 0); rawInk++; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 0.045); g.lineWidth = w + 0.014; g.strokeStyle = INK; g.stroke(); g.lineWidth = w + 0.004; g.strokeStyle = roll; g.stroke(); rawInk--;
