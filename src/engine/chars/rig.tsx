@@ -52,7 +52,7 @@ export type PersonP = {
   gaze?: V3 | 'cam';
   /** opt-in: ease the gaze from `gazeFrom` to `gaze` (gazeK 0 = gazeFrom, 1 = gaze) so a head turn takes several frames, not one */
   gazeFrom?: V3 | 'cam'; gazeK?: number;
-  /** opt-in (twobombs v14): draw the arms as thick shirt sleeves (true = the look's main colour) */
+  /** opt-in (twobombs v14): draw shirt sleeves in the look's main colour: 'short' upper arm only, '3/4', 'long'/true full */
   sleeve?: string | boolean;
   // ---------------- VIDEO5 ----------------
   /** LIP-SYNC: the words this character is speaking, [word, startSec, endSec] on the f/30 clock (or {words, yell, gain}) */
@@ -757,9 +757,12 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
   // ---- textures (cached)
   const XR = !!fx.xray;
   const thigh = XR ? xrayLimb(SK.T, 0.034, 0.03) : limbTex('leg', SK.T), shin = XR ? xrayLimb(SK.S, 0.03, 0.025) : limbTex('shin', SK.S), foot = XR ? xrayHand(0.03) : footTex(side ? 'side' : 'front', L.shoe ?? '#2a1d1a', L.outfit === 'dress' || L.outfit === 'gown');
-  const slv = c.sleeve ? (typeof c.sleeve === 'string' ? c.sleeve : (L as any).main ?? '#f2eee4') : '';
+  // sleeve modes (Baginda Raja 29 Des): 'short' = lengan pendek nutup lengan atas/bahu saja, '3/4', 'long'/true = panjang; warna selalu main baju karakter
+  const slvMode = c.sleeve === true ? 'long' : (c.sleeve === 'short' || c.sleeve === '3/4' || c.sleeve === 'long') ? c.sleeve : c.sleeve ? 'long' : '';
+  const slv = slvMode ? ((L as any).main ?? '#f2eee4') : '';
   const ua = XR ? xrayLimb(SK.UA, 0.03, 0.026) as any : slv ? limbTex('sleeveU', SK.UA, slv) : L.armCol ? limbTex('sleeveU', SK.UA, L.armCol) : rolled ? limbTex('sleeveU', SK.UA, L.main) : limbTex(big ? 'bigU' : 'arm', SK.UA, FACE),
-    fa = XR ? xrayLimb(SK.FA, 0.026, 0.022) as any : slv ? limbTex('sleeveF', SK.FA, slv, '') : L.armCol ? limbTex('sleeveF', SK.FA, L.armCol, '') : rolled ? limbTex('sleeveF', SK.FA, '#3a2a2c', L.main) : limbTex(big ? 'bigF' : 'fore', SK.FA, FACE);
+    fa = XR ? xrayLimb(SK.FA, 0.026, 0.022) as any : slvMode === 'long' ? limbTex('sleeveF', SK.FA, slv, '') : L.armCol ? limbTex('sleeveF', SK.FA, L.armCol, '') : rolled ? limbTex('sleeveF', SK.FA, '#3a2a2c', L.main) : limbTex(big ? 'bigF' : 'fore', SK.FA, FACE);
+  const faTop = !XR && slvMode === '3/4' ? limbTex('sleeveF', SK.FA * 0.55, slv, '') : null;
   const ex = EXPR[p.expr], eo = (p as any).eyeO as EyeK | undefined;
   const eyeK: EyeK = fs.eye ?? eo ?? (p.blink && ex.e !== 'closed' && ex.e !== 'happy' ? 'blink' : ex.e);
   // skin (flood rises over 8 f from the closed-eye frame of the switch, wave keeps moving)
@@ -787,6 +790,7 @@ export const Character: React.FC<{c: PersonP; f: number; cam: THREE.Vector3; vel
         <IF t={ua} sy={st} far={far} />
         <group renderOrder={GO} position={[0, -SK.UA * st, 0]} rotation={[0, 0, s2 * a[1]]}>
           <IF t={fa} sy={st} far={far} />
+          {faTop && <IF t={faTop} sy={st} far={far} z={0.0001} />}
           <group renderOrder={GO} position={[0, -SK.FA * st, 0]} rotation={[0, 0, s2 * a[2]]}>
             {hasProp && PROP_UPRIGHT[c.prop!] && <group renderOrder={GO} position={hand === 'pinch' ? [pinchTip(handR(hs))[0], -pinchTip(handR(hs))[1], 0.0006] : [0, 0, 0]} rotation={[0, 0, comp - p.rz]}><Part p={propTex(c.prop!)} y={hand === 'pinch' ? -0.03 : 0} z={0.0003} far={far} /></group>}
             {hasProp && !PROP_UPRIGHT[c.prop!] && <Part p={propTex(c.prop!)} z={0.0001} far={far} />}
