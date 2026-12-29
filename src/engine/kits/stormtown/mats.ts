@@ -29,7 +29,7 @@ function make() {
     churchDoor: toon('churchDoor', {map: T.doorTex('#5a2e1e'), ink: '#1e1014'}),
     iron: toon('iron', {color: '#3a3644', ink: '#141018'}),
     bronze: toon('bronze', {color: '#c08a3a', ink: '#3a2010', emissive: new THREE.Color('#3a2408')}),
-    gold: toon('gold', {color: '#ffd968', ink: '#4a2c10', emissive: new THREE.Color('#8a5c10')}),
+    gold: toon('gold', {color: '#f0c050', ink: '#4a2c10', emissive: new THREE.Color('#5a3a08')}),
     rope: toon('rope', {color: '#c8a46a', ink: '#3a2414'}),
     ropeWet: toon('ropeWet', {color: '#6a5236', ink: '#22160e', emissive: new THREE.Color('#1a1208')}),
     water: toon('water', {color: '#5fa8c8', ink: '#1a3040', emissive: new THREE.Color('#10303a')}),
