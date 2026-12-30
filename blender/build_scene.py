@@ -24,6 +24,9 @@ def mat(name, col, rough=0.5, metal=0.0, coat=0.0, tex=None, texscale=5.0, bump=
         if k in bsdf.inputs: bsdf.inputs[k].default_value=0.08
     if alpha<1:
         bsdf.inputs['Alpha'].default_value=alpha
+        for k in ('Transmission Weight','Transmission'):
+            if k in bsdf.inputs: bsdf.inputs[k].default_value=0.65
+        if 'IOR' in bsdf.inputs: bsdf.inputs['IOR'].default_value=1.33
         try: m.surface_render_method='DITHERED'
         except Exception:
             try: m.blend_method='BLEND'
@@ -48,6 +51,10 @@ def mat(name, col, rough=0.5, metal=0.0, coat=0.0, tex=None, texscale=5.0, bump=
         nt.links.new(src,ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'],bsdf.inputs['Base Color'])
         bp=nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=bump; bp.inputs['Distance'].default_value=0.06
         nt.links.new(src,bp.inputs['Height']); nt.links.new(bp.outputs['Normal'],bsdf.inputs['Normal'])
+        rr=nt.nodes.new('ShaderNodeValToRGB')
+        rr.color_ramp.elements[0].color=(max(0.03,rough*0.35),)*3+(1,)
+        rr.color_ramp.elements[1].color=(min(0.95,rough*1.9+0.12),)*3+(1,)
+        nt.links.new(src,rr.inputs['Fac']); nt.links.new(rr.outputs['Color'],bsdf.inputs['Roughness'])
     return m
 
 M={}
@@ -236,12 +243,39 @@ for i in range(26):
     if i%3==0: sph(f'bunga{i}',(x+0.25,y-0.15,0.55),(0.07,0.07,0.07),M['red'] if i%2 else M['yellow'])
 
 for i,(x,y,sx,sy) in enumerate([(-2.4,-3.2,0.85,0.3),(1.9,-4.0,1.0,0.35),(0.1,-5.6,1.3,0.42),(-3.4,-6.2,0.9,0.32),(3.6,-6.0,0.95,0.34)]):
-    sph(f'genangan{i}',(x,y,0.015),(sx,sy,0.02),mat(f'genangan glossy{i}',(0.1,0.16,0.26),0.02,0.1,1.0))
+    sph(f'genangan{i}',(x,y,0.015),(sx,sy,0.02),mat(f'genangan glossy{i}',(0.35,0.55,0.75),0.02,0.0,1.0,alpha=0.45))
 for i,(x,y) in enumerate([(-4.4,-1.2),(4.5,-1.4),(-5.2,-3.2),(5.3,-3.4)]):
     sph(f'tanaman depan{i}',(x,y,0.42),(0.62,0.5,0.5),M['leaf'])
     sph(f'tanaman depan b{i}',(x+0.4,y+0.2,0.68),(0.42,0.36,0.38),M['leaf2'])
 for i,x in enumerate((-1.7,0,1.65,3.1)):
     sph(f'bayangan karakter{i}',(x,1.75,0.16),(0.42,0.2,0.015),mat(f'bayangan{i}',(0.04,0.04,0.05),0.4,0,0.3,alpha=0.42))
+for i in range(30):
+    sph(f'batu bawah genangan{i}',(random.uniform(-4,4),random.uniform(-6.4,-2.6),0.02),(random.uniform(.07,.16),random.uniform(.05,.11),0.035),M['sidewalk'])
+# 4 instance scattering rumput/tanaman acak ukuran+rotasi
+for i in range(240):
+    x=random.choice([random.uniform(-8.5,-3.2),random.uniform(3.2,8.5),random.uniform(-8,8)])
+    y=random.uniform(-1.7,2.4) if abs(x)>3.2 else random.uniform(2.5,3.6)
+    s=random.uniform(0.6,1.7)
+    blade=cone(f'rumput scatter{i}',(x,y,0.16*s),0.035*s,0.0,0.34*s,M['leaf'] if i%2 else M['leaf2'],
+               rot=(random.uniform(-.25,.25),random.uniform(-.25,.25),random.uniform(0,3.14)))
+# 7 practical lights: string lights warung
+for i in range(11):
+    x=-3.3+i*0.66; z=2.78-0.14*math.sin(i/10*math.pi)
+    sph(f'bohlam string{i}',(x,WY-1.25,z),(0.055,0.055,0.07),M['lamp'])
+cable('kabel string lights',[(-3.4,WY-1.25,2.82),(0,WY-1.25,2.62),(3.4,WY-1.25,2.82)],0.012,M['ironDark'])
+# 8 volumetric steam uap gerobak gorengan + kopi
+steam_mat=bpy.data.materials.new('uap volumetrik'); steam_mat.use_nodes=True
+snt=steam_mat.node_tree; snt.nodes.clear()
+vol=snt.nodes.new('ShaderNodeVolumePrincipled')
+vol.inputs['Density'].default_value=0.55; vol.inputs['Color'].default_value=(0.92,0.95,1,1)
+if 'Anisotropy' in vol.inputs: vol.inputs['Anisotropy'].default_value=0.45
+out=snt.nodes.new('ShaderNodeOutputMaterial'); snt.links.new(vol.outputs[0],out.inputs['Volume'])
+steams=[]
+for i,(x,y,z,s) in enumerate([(3.15,2.0,1.85,0.34),(3.3,1.9,2.2,0.46),(3.0,2.1,2.55,0.58),(-1.9,3.6,1.75,0.26)]):
+    o=sph(f'uap steam{i}',(x,y,z),(s,s*0.8,s*0.72),steam_mat); steams.append(o)
+    for fr,dz,sc_ in [(1,0,1),(820,0.22,1.18),(1633,0.45,1.35)]:
+        o.location.z=z+dz; o.scale=(s*sc_,s*0.8*sc_,s*0.72*sc_)
+        o.keyframe_insert('location',frame=fr); o.keyframe_insert('scale',frame=fr)
 # ---------- petir Blender selaras ujung tiang + hujan ----------
 bolt_pts=[(ROD[0]+1.5,ROD[1],13.5),(ROD[0]+0.7,ROD[1],11.4),(ROD[0]+1.15,ROD[1],9.6),(ROD[0]+0.35,ROD[1],8.1),ROD]
 bolt_parts=[tube(f'petir{i}',bolt_pts[i],bolt_pts[i+1],0.055,M['bolt']) for i in range(len(bolt_pts)-1)]
@@ -261,6 +295,9 @@ world=bpy.data.worlds.new('World'); sc.world=world; world.use_nodes=True
 bg=world.node_tree.nodes['Background']
 sun_data=bpy.data.lights.new('matahari','SUN'); sun=bpy.data.objects.new('matahari',sun_data); sc.collection.objects.link(sun)
 sun.rotation_euler=(math.radians(52),0,math.radians(-38)); sun_data.angle=0.6
+soft_data=bpy.data.lights.new('softbox key','AREA'); soft=bpy.data.objects.new('softbox key',soft_data); sc.collection.objects.link(soft)
+soft.location=(-7,-4,7); soft.rotation_euler=(math.radians(55),0,math.radians(-32))
+soft_data.energy=650; soft_data.shape='RECTANGLE'; soft_data.size=6; soft_data.size_y=4; soft_data.color=(1,0.78,0.55)
 fill_data=bpy.data.lights.new('fill','SUN'); fill=bpy.data.objects.new('fill',fill_data); sc.collection.objects.link(fill)
 fill.rotation_euler=(math.radians(65),0,math.radians(140)); fill_data.energy=0.55; fill_data.color=(0.75,0.85,1)
 lamp_data=bpy.data.lights.new('lampu warung','POINT'); lamp=bpy.data.objects.new('lampu warung',lamp_data); sc.collection.objects.link(lamp)
@@ -305,6 +342,7 @@ for i,g in enumerate(clouds):
 # ---------- kamera: gerak 2x gesit antar shot, framing karakter tengah ----------
 cam_data=bpy.data.cameras.new('kamera'); cam=bpy.data.objects.new('kamera',cam_data); sc.collection.objects.link(cam); sc.camera=cam
 cam_data.lens=26; cam_data.clip_end=120
+cam_data.dof.use_dof=True; cam_data.dof.aperture_fstop=4.0; cam_data.dof.focus_distance=13.5
 target=bpy.data.objects.new('target kamera',None); sc.collection.objects.link(target)
 con=cam.constraints.new('TRACK_TO'); con.target=target; con.track_axis='TRACK_NEGATIVE_Z'; con.up_axis='UP_Y'
 cam_keys=[  # frame, cam, target
@@ -333,6 +371,13 @@ except Exception: pass
 for attr,val in [('use_bloom',True),('bloom_threshold',0.75),('bloom_intensity',0.35),('use_ssr',False),('use_gtao',False)]:
     try: setattr(sc.eevee,attr,val)
     except Exception: pass
+sc.use_nodes=True
+cnt=sc.node_tree; cnt.nodes.clear()
+rl=cnt.nodes.new('CompositorNodeRLayers')
+cb=cnt.nodes.new('CompositorNodeColorBalance'); cb.correction_method='LIFT_GAMMA_GAIN'
+cb.lift=(0.92,1.03,1.08); cb.gamma=(1.0,1.0,1.0); cb.gain=(1.1,1.02,0.9)
+comp=cnt.nodes.new('CompositorNodeComposite')
+cnt.links.new(rl.outputs['Image'],cb.inputs['Image']); cnt.links.new(cb.outputs['Image'],comp.inputs['Image'])
 sc.render.filepath=OUT
 bpy.ops.wm.save_as_mainfile(filepath='blender/kampung-v6.blend')
 if STILL:
