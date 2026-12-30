@@ -81,6 +81,7 @@ M['cloud']=mat('awan',(0.95,0.96,1.0),0.6)
 M['sign']=mat('papan nama',(0.98,0.96,0.9),0.1,0,1.0)
 M['signRed']=mat('tulisan merah',(0.8,0.05,0.05),0.15,0,0.9,emit=(0.5,0.02,0.02),emit_s=0.25)
 M['lamp']=mat('lampu warung',(1,0.75,0.4),0.2,emit=(1,0.62,0.25),emit_s=0.0)
+M['rain']=mat('hujan',(0.65,0.8,1),0.1,0,1.0,alpha=0.5,emit=(0.35,0.5,0.8),emit_s=0.7)
 M['bolt']=mat('petir',(0.85,0.92,1),0.2,emit=(0.7,0.85,1),emit_s=14)
 for i,c in enumerate([(0.9,0.15,0.1),(0.1,0.5,0.9),(0.95,0.75,0.1),(0.1,0.7,0.3),(0.85,0.4,0.05),(0.6,0.2,0.8)]):
     M[f'sachet{i}']=mat(f'sachet{i}',c,0.12,0.4,1.0)
@@ -146,16 +147,16 @@ box('atap seng depan',(0,WY-0.25,3.55),(8.6,3.1,0.09),M['seng'],rot=(math.radian
 box('atap seng belakang',(0,WY+1.65,3.55),(8.6,2.4,0.09),M['sengBlue'],rot=(math.radians(-24),0,0))
 cyl('bubungan',(0,WY+0.72,4.18),0.11,8.7,M['iron'],rot=(0,math.radians(90),0))
 # papan nama + teks 3D
-box('papan nama',(0,WY-1.05,3.02),(5.6,0.12,0.72),M['sign'],bevel=0.03)
-bpy.ops.object.text_add(location=(0,WY-1.16,3.02),rotation=(math.radians(90),0,0))
+box('papan nama',(0,WY-1.85,3.18),(5.6,0.12,0.72),M['sign'],bevel=0.03)
+bpy.ops.object.text_add(location=(0,WY-1.97,3.18),rotation=(math.radians(90),0,0))
 tx=bpy.context.object; tx.data.body='WARKOP BU SRI'; tx.data.align_x='CENTER'; tx.data.align_y='CENTER'; tx.data.size=0.52; tx.data.extrude=0.035; tx.data.materials.append(M['signRed'])
 # TIANG BESI di atap (ujung = target petir)
 ROD=(1.9,WY+0.55,6.55)
 cyl('tiang besi',(ROD[0],ROD[1],5.25),0.045,2.7,M['iron'])
 sph('ujung tiang besi',ROD,(0.11,0.11,0.14),M['yellow'])
 tube('kabel tiang ke tanah',(ROD[0],ROD[1],4.1),(2.5,WY-1.4,0.05),0.02,M['ironDark'])
-box('bangku panjang',(0,WY-1.55,0.48),(5.4,0.42,0.1),M['plank'],bevel=0.03)
-for x in (-2.4,0,2.4): box(f'kaki bangku{x}',(x,WY-1.55,0.22),(0.12,0.36,0.44),M['plankD'])
+box('bangku panjang',(0,WY-1.05,0.48),(5.4,0.42,0.1),M['plank'],bevel=0.03)
+for x in (-2.4,0,2.4): box(f'kaki bangku{x}',(x,WY-1.05,0.22),(0.12,0.36,0.44),M['plankD'])
 # lampu warung gantung
 lamp_obj=sph('bola lampu',(0,WY-0.5,2.55),(0.13,0.13,0.13),M['lamp'])
 tube('kabel lampu',(0,WY-0.5,3.25),(0,WY-0.5,2.68),0.015,M['ironDark'])
@@ -242,7 +243,7 @@ bolt_parts.append(tube('petir cabang',bolt_pts[2],(ROD[0]+2.3,ROD[1],8.4),0.032,
 # hujan: streak tipis digabung satu object, animasi turun loop
 rain_objs=[]
 for i in range(260):
-    o=box(f'hujan{i}',(random.uniform(-8,8),random.uniform(-2,5),random.uniform(0.4,7.5)),(0.012,0.012,0.42),M['glass'],rot=(math.radians(9),0,0))
+    o=box(f'hujan{i}',(random.uniform(-8,8),random.uniform(-2,5),random.uniform(0.4,7.5)),(0.016,0.016,0.5),M['rain'],rot=(math.radians(9),0,0))
     rain_objs.append(o)
 bpy.ops.object.select_all(action='DESELECT')
 for o in rain_objs: o.select_set(True)
@@ -271,7 +272,7 @@ for fr,sky,sun_e,sun_c,lamp_e in [
     (1287,(0.08,0.11,0.26),0.4,(0.6,0.7,1),260),(1340,(0.62,0.78,1.0),4.2,(1,0.85,0.6),0),
     (1633,(0.62,0.78,1.0),4.2,(1,0.85,0.6),0)]:
     bg.inputs[0].default_value=(*sky,1); bg.inputs[0].keyframe_insert('default_value',frame=fr)
-    bg.inputs[1].default_value=1.0; bg.inputs[1].keyframe_insert('default_value',frame=fr)
+    bg.inputs[1].default_value=0.55; bg.inputs[1].keyframe_insert('default_value',frame=fr)
     sun_data.energy=sun_e; sun_data.keyframe_insert('energy',frame=fr)
     sun_data.color=sun_c; sun_data.keyframe_insert('color',frame=fr)
     lamp_data.energy=lamp_e; lamp_data.keyframe_insert('energy',frame=fr)
@@ -301,11 +302,11 @@ cam_data.lens=34; cam_data.clip_end=120
 target=bpy.data.objects.new('target kamera',None); sc.collection.objects.link(target)
 con=cam.constraints.new('TRACK_TO'); con.target=target; con.track_axis='TRACK_NEGATIVE_Z'; con.up_axis='UP_Y'
 cam_keys=[  # frame, cam, target
- (1,(0,-13.5,2.7),(0,3.2,2.0)),(150,(-0.7,-12.2,2.55),(0.3,3.2,2.2)),(287,(0.9,-10.8,3.1),(1.5,3.8,3.2)),
- (288,(0.5,-11.5,2.5),(0,3.2,1.9)),(470,(1.1,-9.2,2.2),(0.5,3.2,1.8)),(662,(0.7,-8.6,2.1),(0.5,3.2,1.8)),
- (663,(0,-12.5,2.8),(0,3.2,2.0)),(952,(-0.6,-11.6,2.7),(0.4,3.4,2.3)),
- (953,(1.0,-11.2,3.3),(1.7,4.2,3.6)),(1100,(0.4,-10.6,2.8),(0.6,3.4,2.4)),(1287,(0,-11.8,2.6),(0,3.2,2.0)),
- (1288,(0,-12.8,2.7),(0,3.2,2.0)),(1633,(-0.5,-11.9,2.55),(0.2,3.2,2.05))]
+ (1,(0,-9.72,2.7),(0,3.2,2.0)),(150,(-0.7,-8.78,2.55),(0.3,3.2,2.2)),(287,(0.9,-7.78,3.1),(1.5,3.8,3.2)),
+ (288,(0.5,-8.28,2.5),(0,3.2,1.9)),(470,(1.1,-6.62,2.2),(0.5,3.2,1.8)),(662,(0.7,-6.19,2.1),(0.5,3.2,1.8)),
+ (663,(0,-9.00,2.8),(0,3.2,2.0)),(952,(-0.6,-8.35,2.7),(0.4,3.4,2.3)),
+ (953,(1.0,-8.06,3.3),(1.7,4.2,3.6)),(1100,(0.4,-7.63,2.8),(0.6,3.4,2.4)),(1287,(0,-8.50,2.6),(0,3.2,2.0)),
+ (1288,(0,-9.22,2.7),(0,3.2,2.0)),(1633,(-0.5,-8.57,2.55),(0.2,3.2,2.05))]
 for fr,cp,tp in cam_keys:
     cam.location=cp; cam.keyframe_insert('location',frame=fr)
     target.location=tp; target.keyframe_insert('location',frame=fr)
@@ -315,15 +316,15 @@ sc.frame_start=1; sc.frame_end=1633; sc.render.fps=30
 sc.render.resolution_x=1080; sc.render.resolution_y=1920; sc.render.resolution_percentage=100
 sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGB'
 sc.render.film_transparent=False
-sc.view_settings.view_transform='Standard'; sc.view_settings.look='Medium High Contrast'; sc.view_settings.exposure=0.12
+sc.view_settings.view_transform='AgX'; sc.view_settings.look='Medium High Contrast'; sc.view_settings.exposure=-0.15
 try:
     sc.render.engine='BLENDER_EEVEE_NEXT'
 except Exception:
     sc.render.engine='BLENDER_EEVEE'
 try:
-    sc.eevee.taa_render_samples=32; sc.eevee.use_shadow_jitter_viewport=True
+    sc.eevee.taa_render_samples=16; sc.eevee.use_shadow_jitter_viewport=True
 except Exception: pass
-for attr,val in [('use_bloom',True),('bloom_threshold',0.75),('bloom_intensity',0.35),('use_ssr',True),('use_ssr_refraction',True),('use_gtao',True),('gtao_distance',0.6)]:
+for attr,val in [('use_bloom',True),('bloom_threshold',0.75),('bloom_intensity',0.35),('use_ssr',False),('use_gtao',False)]:
     try: setattr(sc.eevee,attr,val)
     except Exception: pass
 sc.render.filepath=OUT
