@@ -55,6 +55,10 @@ def mat(name, col, rough=0.5, metal=0.0, coat=0.0, tex=None, texscale=5.0, bump=
         rr.color_ramp.elements[0].color=(max(0.03,rough*0.35),)*3+(1,)
         rr.color_ramp.elements[1].color=(min(0.95,rough*1.9+0.12),)*3+(1,)
         nt.links.new(src,rr.inputs['Fac']); nt.links.new(rr.outputs['Color'],bsdf.inputs['Roughness'])
+        disp=nt.nodes.new('ShaderNodeDisplacement'); disp.inputs['Scale'].default_value=0.035; disp.inputs['Midlevel'].default_value=0.5
+        nt.links.new(src,disp.inputs['Height'])
+        outn=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0]
+        nt.links.new(disp.outputs['Displacement'],outn.inputs['Displacement'])
     return m
 
 M={}
@@ -74,8 +78,16 @@ M['brick']=mat('bata',(0.55,0.22,0.14),0.35,0,0.5,'brick',3,0.7)
 M['iron']=mat('tiang besi super glossy',(0.55,0.58,0.62),0.05,1.0,1.0)
 M['ironDark']=mat('besi gelap glossy',(0.16,0.17,0.2),0.1,1.0,1.0)
 M['glass']=mat('kaca super glossy',(0.75,0.9,0.95),0.03,0.0,1.0,alpha=0.32)
-M['leaf']=mat('daun basah super glossy',(0.07,0.42,0.1),0.12,0,1.0,'noise',7,0.4)
+M['leaf']=mat('daun basah super glossy SSS alpha-mask',(0.07,0.42,0.1),0.12,0,1.0,'noise',7,0.4,alpha=0.96)
 M['leaf2']=mat('daun muda glossy',(0.2,0.6,0.14),0.14,0,1.0,'noise',7,0.4)
+for _lm in (M['leaf'],M['leaf2']):
+    _b=_lm.node_tree.nodes['Principled BSDF']
+    for _k in ('Subsurface Weight','Subsurface'):
+        if _k in _b.inputs: _b.inputs[_k].default_value=0.38
+    if 'Subsurface Radius' in _b.inputs: _b.inputs['Subsurface Radius'].default_value=(0.25,0.7,0.2)
+    if 'Subsurface Color' in _b.inputs: _b.inputs['Subsurface Color'].default_value=(0.15,0.65,0.18,1)
+M['moss']=mat('lumut weathering',(0.16,0.42,0.14),0.55,0,0.25,'noise',9,0.7)
+M['straw']=mat('jerami lumbung',(0.72,0.55,0.25),0.4,0,0.5,'wave',4,0.8)
 M['trunk']=mat('batang',(0.3,0.2,0.12),0.45,0,0.4,'noise',6,0.7)
 M['bamboo']=mat('bambu glossy',(0.62,0.55,0.3),0.22,0,0.8,'wave',3,0.5)
 M['lpg']=mat('tabung LPG glossy',(0.05,0.55,0.2),0.08,0.3,1.0)
@@ -276,6 +288,47 @@ for i,(x,y,z,s) in enumerate([(3.15,2.0,1.85,0.34),(3.3,1.9,2.2,0.46),(3.0,2.1,2
     for fr,dz,sc_ in [(1,0,1),(820,0.22,1.18),(1633,0.45,1.35)]:
         o.location.z=z+dz; o.scale=(s*sc_,s*0.8*sc_,s*0.72*sc_)
         o.keyframe_insert('location',frame=fr); o.keyframe_insert('scale',frame=fr)
+# procedural geometry: gelombang seng satu-satu di atap warung + genteng baris rumah tetangga
+for i in range(34):
+    x=-4.1+i*0.25
+    tube(f'gelombang seng{i}',(x,WY-1.55,3.28),(x,WY+0.72,4.5),0.035,M['seng'])
+for hx,hy in [(-6.6,5.2),(6.8,5.4)]:
+    for r in range(5):
+        for i in range(12):
+            box(f'genteng satu-satu{hx}_{r}_{i}',(hx-1.85+i*0.34,hy-1.55+r*0.36,2.78+r*0.34),(0.3,0.42,0.05),M['tile'],rot=(math.radians(30),0,0))
+for i in range(26):  # weathering lumut di atap/dinding bawah
+    sph(f'lumut{i}',(random.uniform(-4,4),random.choice([WY-0.9,WY+1.25]),random.uniform(0.25,3.35)),(random.uniform(.18,.42),0.05,random.uniform(.12,.3)),M['moss'])
+box('atap jerami lumbung A',(5.1,2.5,3.06),(3.0,1.55,0.07),M['straw'],rot=(math.radians(38),0,0))
+# fractal branching dahan-ranting pohon samping
+def branch(a,dirv,length,r,depth):
+    b=tuple(a[i]+dirv[i]*length for i in range(3))
+    tube(f'dahan{depth}_{a[0]:.1f}_{a[2]:.1f}',a,b,r,M['trunk'])
+    if depth<=0:
+        sph(f'ranting daun{a[0]:.1f}_{a[2]:.1f}',b,(0.42,0.36,0.3),M['leaf']); return
+    for s in (-1,1):
+        nd=(dirv[0]+0.42*s,dirv[1]+random.uniform(-.15,.15),dirv[2]+0.28)
+        n=math.sqrt(sum(v*v for v in nd)); branch(b,tuple(v/n for v in nd),length*0.68,r*0.62,depth-1)
+branch((-7.6,3.4,0),(0.08,0,1),2.1,0.17,3); branch((7.9,3.8,0),(-0.08,0,1),2.0,0.16,3)
+# flow map padanan: ripple ring genangan mengalir/mengembang pas hujan
+ripples=[]
+for i in range(14):
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.16,minor_radius=0.012,major_segments=24,minor_segments=6,
+        location=(random.uniform(-4.5,4.5),random.uniform(-6,-2.4),0.035))
+    o=bpy.context.object; o.name=f'ripple hujan{i}'; o.data.materials.append(M['rain']); ripples.append(o)
+    ph=i%5
+    for fr in range(663,1288,30):
+        o.scale=(0.6,0.6,0.6); o.keyframe_insert('scale',frame=fr+ph)
+        o.scale=(2.1,2.1,1); o.keyframe_insert('scale',frame=fr+ph+24)
+    for fr,hide in [(1,True),(662,True),(663,False),(1287,False),(1288,True),(1633,True)]:
+        o.hide_render=hide; o.keyframe_insert('hide_render',frame=fr)
+# atmospheric fog + volumetric light berkas kabut
+fog_mat=bpy.data.materials.new('kabut volumetrik'); fog_mat.use_nodes=True
+fnt=fog_mat.node_tree; fnt.nodes.clear()
+fvol=fnt.nodes.new('ShaderNodeVolumePrincipled')
+fvol.inputs['Density'].default_value=0.012; fvol.inputs['Color'].default_value=(0.82,0.88,1,1)
+if 'Anisotropy' in fvol.inputs: fvol.inputs['Anisotropy'].default_value=0.55
+fout=fnt.nodes.new('ShaderNodeOutputMaterial'); fnt.links.new(fvol.outputs[0],fout.inputs['Volume'])
+box('volume kabut scene',(0,4,3.4),(24,20,7),fog_mat)
 # ---------- petir Blender selaras ujung tiang + hujan ----------
 bolt_pts=[(ROD[0]+1.5,ROD[1],13.5),(ROD[0]+0.7,ROD[1],11.4),(ROD[0]+1.15,ROD[1],9.6),(ROD[0]+0.35,ROD[1],8.1),ROD]
 bolt_parts=[tube(f'petir{i}',bolt_pts[i],bolt_pts[i+1],0.055,M['bolt']) for i in range(len(bolt_pts)-1)]
@@ -294,7 +347,7 @@ rain=bpy.context.object; rain.name='hujan'
 world=bpy.data.worlds.new('World'); sc.world=world; world.use_nodes=True
 bg=world.node_tree.nodes['Background']
 sun_data=bpy.data.lights.new('matahari','SUN'); sun=bpy.data.objects.new('matahari',sun_data); sc.collection.objects.link(sun)
-sun.rotation_euler=(math.radians(52),0,math.radians(-38)); sun_data.angle=0.6
+sun.rotation_euler=(math.radians(48),math.radians(-18),math.radians(-52)); sun_data.angle=1.4  # matahari kiri depan, soft shadow
 soft_data=bpy.data.lights.new('softbox key','AREA'); soft=bpy.data.objects.new('softbox key',soft_data); sc.collection.objects.link(soft)
 soft.location=(-7,-4,7); soft.rotation_euler=(math.radians(55),0,math.radians(-32))
 soft_data.energy=650; soft_data.shape='RECTANGLE'; soft_data.size=6; soft_data.size_y=4; soft_data.color=(1,0.78,0.55)
@@ -368,7 +421,7 @@ except Exception:
 try:
     sc.eevee.taa_render_samples=16; sc.eevee.use_shadow_jitter_viewport=True
 except Exception: pass
-for attr,val in [('use_bloom',True),('bloom_threshold',0.75),('bloom_intensity',0.35),('use_ssr',False),('use_gtao',False)]:
+for attr,val in [('use_bloom',True),('bloom_threshold',0.75),('bloom_intensity',0.35),('use_ssr',True),('ssr_quality',0.5),('use_gtao',True),('gtao_distance',0.55),('gtao_factor',0.85),('volumetric_tile_size','4'),('volumetric_samples',24)]:
     try: setattr(sc.eevee,attr,val)
     except Exception: pass
 sc.use_nodes=True
