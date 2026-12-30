@@ -316,7 +316,7 @@ sc.frame_start=1; sc.frame_end=1633; sc.render.fps=30
 sc.render.resolution_x=1080; sc.render.resolution_y=1920; sc.render.resolution_percentage=100
 sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGB'
 sc.render.film_transparent=False
-sc.view_settings.view_transform='AgX'; sc.view_settings.look='Medium High Contrast'; sc.view_settings.exposure=-0.15
+sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=-0.15
 try:
     sc.render.engine='BLENDER_EEVEE_NEXT'
 except Exception:

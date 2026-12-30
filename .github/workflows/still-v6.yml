@@ -21,7 +21,7 @@ jobs:
         run: |
           mkdir -p bg
           time xvfb-run -a blender -b --python blender/build_scene.py -- --still 60,800,974,1450 --out bg/frame_
-          ls -lh bg
+          ls -lh bg; test $(ls bg/*.png | wc -l) -eq 4
       - name: Character chroma stills
         env:
           VIDEO: tiangchars
