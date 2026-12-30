@@ -117,11 +117,11 @@ def cable(name,pts,r,material):
     o=bpy.data.objects.new(name,cu); sc.collection.objects.link(o); cu.materials.append(material); return o
 
 # ---------- ground: jalan aspal basah reflektif + trotoar + rumput ----------
-box('jalan aspal basah',(0,-4.5,-0.06),(26,11,0.12),M['asphalt'])
+box('jalan aspal basah',(0,-6.8,-0.06),(26,10,0.12),M['asphalt'])
 for i,x in enumerate(range(-9,10,3)):
-    box(f'marka{i}',(x,-3.4,0.012),(1.5,0.16,0.02),M['white'])
-box('trotoar',(0,1.55,0.07),(26,1.7,0.14),M['sidewalk'])
-box('halaman warung',(0,3.4,0.03),(26,2.2,0.06),M['grass'])
+    box(f'marka{i}',(x,-4.6,0.012),(1.5,0.16,0.02),M['white'])
+box('trotoar',(0,0.4,0.07),(26,4.2,0.14),M['sidewalk'])
+box('halaman warung',(0,3.2,0.03),(26,1.6,0.06),M['grass'])
 for i in range(46):
     x=random.uniform(-8,8); y=random.uniform(0.9,2.3)
     sph(f'batu{i}',(x,y,0.1),(random.uniform(.06,.18),random.uniform(.05,.13),random.uniform(.04,.09)),M['sidewalk'])
@@ -235,11 +235,13 @@ for i in range(26):
     sph(f'semak{i}',(x,y,0.28),(random.uniform(.3,.55),random.uniform(.25,.45),random.uniform(.25,.42)),M['leaf'] if i%2 else M['leaf2'])
     if i%3==0: sph(f'bunga{i}',(x+0.25,y-0.15,0.55),(0.07,0.07,0.07),M['red'] if i%2 else M['yellow'])
 
-for i,(x,y,sx,sy) in enumerate([(-2.4,-1.8,1.5,0.5),(1.9,-2.6,1.9,0.6),(0.1,-4.2,2.4,0.75),(-3.4,-4.8,1.6,0.55),(3.6,-4.6,1.7,0.6)]):
-    sph(f'genangan{i}',(x,y,0.015),(sx,sy,0.02),mat(f'genangan glossy{i}',(0.35,0.5,0.7),0.02,0.1,1.0))
+for i,(x,y,sx,sy) in enumerate([(-2.4,-3.2,0.85,0.3),(1.9,-4.0,1.0,0.35),(0.1,-5.6,1.3,0.42),(-3.4,-6.2,0.9,0.32),(3.6,-6.0,0.95,0.34)]):
+    sph(f'genangan{i}',(x,y,0.015),(sx,sy,0.02),mat(f'genangan glossy{i}',(0.1,0.16,0.26),0.02,0.1,1.0))
 for i,(x,y) in enumerate([(-4.4,-1.2),(4.5,-1.4),(-5.2,-3.2),(5.3,-3.4)]):
     sph(f'tanaman depan{i}',(x,y,0.42),(0.62,0.5,0.5),M['leaf'])
     sph(f'tanaman depan b{i}',(x+0.4,y+0.2,0.68),(0.42,0.36,0.38),M['leaf2'])
+for i,x in enumerate((-1.7,0,1.65,3.1)):
+    sph(f'bayangan karakter{i}',(x,1.75,0.16),(0.42,0.2,0.015),mat(f'bayangan{i}',(0.04,0.04,0.05),0.4,0,0.3,alpha=0.42))
 # ---------- petir Blender selaras ujung tiang + hujan ----------
 bolt_pts=[(ROD[0]+1.5,ROD[1],13.5),(ROD[0]+0.7,ROD[1],11.4),(ROD[0]+1.15,ROD[1],9.6),(ROD[0]+0.35,ROD[1],8.1),ROD]
 bolt_parts=[tube(f'petir{i}',bolt_pts[i],bolt_pts[i+1],0.055,M['bolt']) for i in range(len(bolt_pts)-1)]
