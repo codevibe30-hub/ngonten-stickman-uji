@@ -1,3 +1,29 @@
+# Render v6 three.js di Google Colab (AKTIF, perintah Baginda Raja 30 Des 2026)
+
+Background Blender diganti three.js: scene `src/videos/tiangthreejs/`
+(v5 tiangindo + lapisan resep background `recipe.tsx`: genteng/seng
+satu-satu instancing, scattering rumput, fractal dahan, dinding batu,
+weathering lumut, genangan planar-reflection + ripple, uap volumetrik,
+string lights practical/emissive, glossy roughness rendah; bloom/AO/DOF/
+fog/god-rays dari post engine kit). Karakter kit murni, VO/BGM/SFX
+`mix.wav` lama, 1633 frame 1080x1920.
+
+Cara jalanin: buka `Ngonten_v6_ThreeJS.ipynb` di Colab (File > Open
+notebook > GitHub > `codevibe30-hub/ngonten-stickman-uji` >
+`colab/Ngonten_v6_ThreeJS.ipynb`), Runtime GPU T4, jalanin Cell 1
+(mount Drive + cek GPU), Cell 2 (clone + `render_v6_threejs.py`:
+npm ci lokal, probe 3 still --gl=angle fallback swangle, render Remotion
+per chunk 82 frame checkpoint Drive `MyDrive/ngonten-v6-threejs/chunks`,
+kerja berat di `/content` lokal), Cell 3 (unduh
+`ngonten-v6-threejs-hasil.zip`). Disconnect: jalanin lagi Cell 1+2,
+chunk jadi dilewati.
+
+Estimasi jujur: tergantung probe still. Remotion three.js 1080x1920
+concurrency 2 di T4/swangle historis render GitHub ~82 frame/chunk
+beberapa menit; total kasar 0,5-2 jam. Angka nyata diprint script
+sesudah probe 3 still.
+
+---
 # Render v6 Blender di Google Colab
 
 Pengganti render GitHub Actions yang antre. Background Blender 3D kampung
