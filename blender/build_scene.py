@@ -51,7 +51,7 @@ def mat(name, col, rough=0.5, metal=0.0, coat=0.0, tex=None, texscale=5.0, bump=
     return m
 
 M={}
-M['asphalt']=mat('aspal basah super glossy',(0.05,0.055,0.07),0.07,0.0,1.0,'voronoi',3,0.5)
+M['asphalt']=mat('aspal basah super glossy',(0.05,0.055,0.07),0.16,0.0,0.85,'voronoi',3,0.5)
 M['sidewalk']=mat('trotoar',(0.32,0.3,0.28),0.25,0,0.7,'noise',4,0.4)
 M['grass']=mat('rumput',(0.08,0.3,0.07),0.35,0,0.6,'noise',8,0.6)
 M['seng']=mat('seng bergelombang super glossy',(0.62,0.3,0.16),0.12,0.85,1.0,'wave',2,0.9)
@@ -132,8 +132,8 @@ for i in range(15):  # dinding papan vertikal bervariasi
     box(f'papan{i}',(-3.5+i*0.5,WY+1.35,1.45),(0.46,0.09,2.9),M['plank'] if i%2 else M['plankD'])
 box('dinding kiri',(-3.75,WY+0.4,1.45),(0.1,2.0,2.9),M['plank']); box('dinding kanan',(3.75,WY+0.4,1.45),(0.1,2.0,2.9),M['plank'])
 for x in (-3.6,-1.2,1.2,3.6): cyl(f'tiang warung{x}',(x,WY-0.75,1.55),0.07,3.1,M['trunk'])
-box('meja etalase',(0,WY-0.35,0.62),(6.6,0.95,1.24),M['plankD'],bevel=0.03)
-box('kaca etalase',(0,WY-0.86,1.05),(6.2,0.04,0.85),M['glass'])
+box('meja etalase',(0,WY-0.05,0.62),(6.6,0.8,1.24),M['plankD'],bevel=0.03)
+box('kaca etalase',(0,WY-0.48,1.05),(6.2,0.04,0.85),M['glass'])
 box('rak belakang',(0,WY+1.12,1.85),(6.4,0.08,0.08),M['plankD']); box('rak2',(0,WY+1.12,2.35),(6.4,0.08,0.08),M['plankD'])
 for r in range(3):
     for i in range(26):
@@ -143,9 +143,9 @@ for i,x in enumerate((-2.5,-1.9,2.1,2.7)):  # toples kerupuk kaca glossy + isi
 cyl('jam dinding',(2.75,WY+1.24,2.55),0.34,0.06,M['white'],rot=(math.radians(90),0,0))
 tube('jarum jam1',(2.75,WY+1.18,2.55),(2.9,WY+1.18,2.72),0.02,M['ironDark']); tube('jarum jam2',(2.75,WY+1.18,2.55),(2.58,WY+1.18,2.62),0.015,M['ironDark'])
 # atap seng bergelombang dua sisi + bubungan
-box('atap seng depan',(0,WY-0.25,3.55),(8.6,3.1,0.09),M['seng'],rot=(math.radians(24),0,0))
-box('atap seng belakang',(0,WY+1.65,3.55),(8.6,2.4,0.09),M['sengBlue'],rot=(math.radians(-24),0,0))
-cyl('bubungan',(0,WY+0.72,4.18),0.11,8.7,M['iron'],rot=(0,math.radians(90),0))
+box('atap seng depan',(0,WY-0.25,3.9),(8.6,3.1,0.09),M['seng'],rot=(math.radians(24),0,0))
+box('atap seng belakang',(0,WY+1.65,3.9),(8.6,2.4,0.09),M['sengBlue'],rot=(math.radians(-24),0,0))
+cyl('bubungan',(0,WY+0.72,4.53),0.11,8.7,M['iron'],rot=(0,math.radians(90),0))
 # papan nama + teks 3D
 box('papan nama',(0,WY-1.85,3.18),(5.6,0.12,0.72),M['sign'],bevel=0.03)
 bpy.ops.object.text_add(location=(0,WY-1.97,3.18),rotation=(math.radians(90),0,0))
@@ -155,8 +155,7 @@ ROD=(1.9,WY+0.55,6.55)
 cyl('tiang besi',(ROD[0],ROD[1],5.25),0.045,2.7,M['iron'])
 sph('ujung tiang besi',ROD,(0.11,0.11,0.14),M['yellow'])
 tube('kabel tiang ke tanah',(ROD[0],ROD[1],4.1),(2.5,WY-1.4,0.05),0.02,M['ironDark'])
-box('bangku panjang',(0,WY-1.05,0.48),(5.4,0.42,0.1),M['plank'],bevel=0.03)
-for x in (-2.4,0,2.4): box(f'kaki bangku{x}',(x,WY-1.05,0.22),(0.12,0.36,0.44),M['plankD'])
+box('bangku samping',(-3.1,WY-1.15,0.48),(1.7,0.42,0.1),M['plank'],bevel=0.03)
 # lampu warung gantung
 lamp_obj=sph('bola lampu',(0,WY-0.5,2.55),(0.13,0.13,0.13),M['lamp'])
 tube('kabel lampu',(0,WY-0.5,3.25),(0,WY-0.5,2.68),0.015,M['ironDark'])
@@ -236,14 +235,19 @@ for i in range(26):
     sph(f'semak{i}',(x,y,0.28),(random.uniform(.3,.55),random.uniform(.25,.45),random.uniform(.25,.42)),M['leaf'] if i%2 else M['leaf2'])
     if i%3==0: sph(f'bunga{i}',(x+0.25,y-0.15,0.55),(0.07,0.07,0.07),M['red'] if i%2 else M['yellow'])
 
+for i,(x,y,sx,sy) in enumerate([(-2.4,-1.8,1.5,0.5),(1.9,-2.6,1.9,0.6),(0.1,-4.2,2.4,0.75),(-3.4,-4.8,1.6,0.55),(3.6,-4.6,1.7,0.6)]):
+    sph(f'genangan{i}',(x,y,0.015),(sx,sy,0.02),mat(f'genangan glossy{i}',(0.35,0.5,0.7),0.02,0.1,1.0))
+for i,(x,y) in enumerate([(-4.4,-1.2),(4.5,-1.4),(-5.2,-3.2),(5.3,-3.4)]):
+    sph(f'tanaman depan{i}',(x,y,0.42),(0.62,0.5,0.5),M['leaf'])
+    sph(f'tanaman depan b{i}',(x+0.4,y+0.2,0.68),(0.42,0.36,0.38),M['leaf2'])
 # ---------- petir Blender selaras ujung tiang + hujan ----------
 bolt_pts=[(ROD[0]+1.5,ROD[1],13.5),(ROD[0]+0.7,ROD[1],11.4),(ROD[0]+1.15,ROD[1],9.6),(ROD[0]+0.35,ROD[1],8.1),ROD]
 bolt_parts=[tube(f'petir{i}',bolt_pts[i],bolt_pts[i+1],0.055,M['bolt']) for i in range(len(bolt_pts)-1)]
 bolt_parts.append(tube('petir cabang',bolt_pts[2],(ROD[0]+2.3,ROD[1],8.4),0.032,M['bolt']))
 # hujan: streak tipis digabung satu object, animasi turun loop
 rain_objs=[]
-for i in range(260):
-    o=box(f'hujan{i}',(random.uniform(-8,8),random.uniform(-2,5),random.uniform(0.4,7.5)),(0.016,0.016,0.5),M['rain'],rot=(math.radians(9),0,0))
+for i in range(420):
+    o=box(f'hujan{i}',(random.uniform(-8,8),random.uniform(-2,5),random.uniform(0.4,7.5)),(0.026,0.026,0.72),M['rain'],rot=(math.radians(9),0,0))
     rain_objs.append(o)
 bpy.ops.object.select_all(action='DESELECT')
 for o in rain_objs: o.select_set(True)
@@ -298,15 +302,15 @@ for i,g in enumerate(clouds):
 
 # ---------- kamera: gerak 2x gesit antar shot, framing karakter tengah ----------
 cam_data=bpy.data.cameras.new('kamera'); cam=bpy.data.objects.new('kamera',cam_data); sc.collection.objects.link(cam); sc.camera=cam
-cam_data.lens=34; cam_data.clip_end=120
+cam_data.lens=26; cam_data.clip_end=120
 target=bpy.data.objects.new('target kamera',None); sc.collection.objects.link(target)
 con=cam.constraints.new('TRACK_TO'); con.target=target; con.track_axis='TRACK_NEGATIVE_Z'; con.up_axis='UP_Y'
 cam_keys=[  # frame, cam, target
- (1,(0,-9.72,2.7),(0,3.2,2.0)),(150,(-0.7,-8.78,2.55),(0.3,3.2,2.2)),(287,(0.9,-7.78,3.1),(1.5,3.8,3.2)),
- (288,(0.5,-8.28,2.5),(0,3.2,1.9)),(470,(1.1,-6.62,2.2),(0.5,3.2,1.8)),(662,(0.7,-6.19,2.1),(0.5,3.2,1.8)),
- (663,(0,-9.00,2.8),(0,3.2,2.0)),(952,(-0.6,-8.35,2.7),(0.4,3.4,2.3)),
- (953,(1.0,-8.06,3.3),(1.7,4.2,3.6)),(1100,(0.4,-7.63,2.8),(0.6,3.4,2.4)),(1287,(0,-8.50,2.6),(0,3.2,2.0)),
- (1288,(0,-9.22,2.7),(0,3.2,2.0)),(1633,(-0.5,-8.57,2.55),(0.2,3.2,2.05))]
+ (1,(0,-10.69,3.05),(0,3.2,2.45)),(150,(-0.7,-9.66,2.90),(0.3,3.2,2.65)),(287,(0.9,-8.56,3.45),(1.5,3.8,3.65)),
+ (288,(0.5,-9.11,2.85),(0,3.2,2.35)),(470,(1.1,-7.28,2.55),(0.5,3.2,2.25)),(662,(0.7,-6.81,2.45),(0.5,3.2,2.25)),
+ (663,(0,-9.90,3.15),(0,3.2,2.45)),(952,(-0.6,-9.19,3.05),(0.4,3.4,2.75)),
+ (953,(1.0,-8.87,3.65),(1.7,4.2,4.05)),(1100,(0.4,-8.39,3.15),(0.6,3.4,2.85)),(1287,(0,-9.35,2.95),(0,3.2,2.45)),
+ (1288,(0,-10.14,3.05),(0,3.2,2.45)),(1633,(-0.5,-9.43,2.90),(0.2,3.2,2.50))]
 for fr,cp,tp in cam_keys:
     cam.location=cp; cam.keyframe_insert('location',frame=fr)
     target.location=tp; target.keyframe_insert('location',frame=fr)
