@@ -11,16 +11,24 @@ Alur:
   2. install Blender 4.0.2 + ffmpeg + xvfb + deps Chrome (apt), npm ci
   3. deteksi GPU (nvidia-smi), probe 1 still EEVEE -> fallback Cycles GPU/CPU
   4. render background Blender 1633 frame 1080x1920 per chunk 82 frame
-     (frame/chunk yang sudah ada dilewati -> aman diulang sesudah disconnect,
-      asal folder kerja di Google Drive, lihat notebook)
+     (chunk jadi disalin ke Drive MyDrive/ngonten-v6/chunks -> resumable
+      antar sesi Colab; chunk yang sudah ada di Drive dilewati)
+
+PENTING (pelajaran 30 Des 2026): kerja berat SEMUA di /content lokal --
+tarball+ekstrak Blender, clone repo, node_modules, frame PNG, char,
+komposit, final, zip. Ekstrak Blender ke Drive bikin runtime Colab putus.
+Drive HANYA checkpoint chunk hasil + zip final.
   5. render layer karakter kit (Remotion, chroma magenta) per chunk
   6. komposit chromakey ffmpeg per chunk, gabung + mix.wav lama
   7. final + preview 720p + contact sheet + crop background + thumbnail,
      semua dizip: ngonten-v6-blender-hasil.zip
 
 Env opsional:
-  WORKDIR=/content/...        folder kerja (default /content/ngonten-v6,
-                              atau Drive bila ter-mount)
+  LOCALDIR=/content/...       folder kerja berat lokal
+                              (default /content/ngonten-v6-local)
+  CHECKPOINT=/content/drive/MyDrive/ngonten-v6
+                              folder checkpoint Drive (chunk + zip saja);
+                              WORKDIR lama tetap diterima sebagai CHECKPOINT
   ENGINE=auto|eevee|cycles    default auto (probe)
   CYCLES_SAMPLES=32           sample Cycles fallback
   CHUNK=82                    frame per chunk
@@ -44,15 +52,31 @@ def run(cmd, cwd=None, env=None, timeout=None, check=True):
         raise SystemExit(f"GAGAL (exit {r.returncode}): {' '.join(str(c) for c in cmd)}")
     return r.returncode
 
-def workdir() -> Path:
-    if os.environ.get("WORKDIR"):
+def localdir() -> Path:
+    return Path(os.environ.get("LOCALDIR", "/content/ngonten-v6-local"))
+
+def checkpointdir(local: Path) -> Path:
+    if os.environ.get("CHECKPOINT"):
+        return Path(os.environ["CHECKPOINT"])
+    if os.environ.get("WORKDIR"):            # kompat lama = checkpoint
         return Path(os.environ["WORKDIR"])
     drive = Path("/content/drive/MyDrive")
     if drive.is_dir():
-        return drive / "ngonten-v6"          # resumable antar sesi Colab
-    return Path("/content/ngonten-v6")
+        return drive / "ngonten-v6"          # checkpoint resumable antar sesi
+    log("PERINGATAN: Drive tidak ter-mount, checkpoint di lokal "
+        "(tidak resumable antar sesi Colab).")
+    return local / "checkpoint"
+
+def copy_checkpoint(src: Path, dst: Path):
+    """Salin file jadi ke Drive atomik (.part lalu rename)."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    part = dst.with_suffix(dst.suffix + ".part")
+    shutil.copyfile(src, part)
+    part.replace(dst)
+    log(f"checkpoint -> {dst} ({dst.stat().st_size/1e6:.1f} MB)")
 
 def setup(wd: Path) -> Path:
+    """wd = folder LOKAL /content. Jangan arahkan ke Drive."""
     wd.mkdir(parents=True, exist_ok=True)
     repo = wd / "repo"
     if (repo / ".git").is_dir():
@@ -141,23 +165,28 @@ def probe_engine(blender, repo, wd) -> str:
 def main():
     if not Path("/content").is_dir() and not os.environ.get("ALLOW_LOCAL"):
         raise SystemExit("Script ini buat Google Colab. Di VM jangan render.")
-    wd = workdir()
-    log("Folder kerja:", wd)
+    wd = localdir()
+    ck = checkpointdir(wd)
+    log("Folder kerja LOKAL:", wd)
+    log("Folder checkpoint Drive:", ck)
     has_gpu = gpu_info()
     repo = setup(wd)
     blender = wd / f"blender-{BLENDER_VER}-linux-x64" / "blender"
     engine = probe_engine(blender, repo, wd)
     samples = os.environ.get("CYCLES_SAMPLES", "32")
 
-    bg, chunks = wd / "bg", wd / "chunks"
+    bg, chunks = wd / "bg", wd / "chunks"        # lokal, berat
+    ck_chunks = ck / "chunks"                    # Drive, checkpoint saja
     bg.mkdir(exist_ok=True); chunks.mkdir(exist_ok=True)
+    ck_chunks.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, VIDEO="tiangchars")
     n_chunks = (TOTAL + CHUNK - 1) // CHUNK
     for i in range(n_chunks):
         s, e = i * CHUNK, min((i + 1) * CHUNK, TOTAL) - 1   # 0-based inklusif
         chunk = chunks / f"chunk-{i}.mp4"
-        if chunk.exists() and chunk.stat().st_size > 100_000:
-            log(f"chunk {i+1}/{n_chunks} frame {s}-{e}: sudah ada, skip")
+        ck_chunk = ck_chunks / f"chunk-{i}.mp4"
+        if ck_chunk.exists() and ck_chunk.stat().st_size > 100_000:
+            log(f"chunk {i+1}/{n_chunks} frame {s}-{e}: sudah ada di Drive, skip")
             continue
         log(f"chunk {i+1}/{n_chunks} frame {s}-{e} (Blender {s+1}-{e+1}) engine={engine}")
         missing = [f for f in range(s + 1, e + 2)
@@ -183,12 +212,16 @@ def main():
              "[1:v]chromakey=0xFF00FF:0.16:0.06[fg];[0:v][fg]overlay=0:0,format=yuv420p[v]",
              "-map", "[v]", "-r", "30", "-c:v", "libx264", "-crf", "16",
              "-preset", "medium", str(chunk)])
+        copy_checkpoint(chunk, ck_chunk)
+        # frame PNG chunk ini tidak dibutuhkan lagi; hemat disk lokal
+        for f in range(s + 1, e + 2):
+            (bg / f"frame_{f:04d}.png").unlink(missing_ok=True)
         log(f"chunk {i+1}/{n_chunks} beres: {chunk.name}")
 
     out = wd / "hasil"; out.mkdir(exist_ok=True)
     final = out / "tiang-besi-blender-v6-ngonten-stickman.mp4"
     lst = wd / "list.txt"
-    lst.write_text("".join(f"file '{chunks}/chunk-{i}.mp4'\n" for i in range(n_chunks)))
+    lst.write_text("".join(f"file '{ck_chunks}/chunk-{i}.mp4'\n" for i in range(n_chunks)))
     run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
          "-f", "concat", "-safe", "0", "-i", lst,
          "-i", repo / "public/tiangbesi/mix.wav",
@@ -219,7 +252,9 @@ def main():
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(out.iterdir()):
             z.write(f, f.name)
-    log("SELESAI. Zip hasil:", zip_path, f"({zip_path.stat().st_size/1e6:.0f} MB)")
+    copy_checkpoint(zip_path, ck / zip_path.name)
+    log("SELESAI. Zip hasil lokal:", zip_path, f"({zip_path.stat().st_size/1e6:.0f} MB)")
+    log("Zip juga di Drive:", ck / zip_path.name)
     log("Unduh zip itu dari panel Files Colab / cell unduh di notebook.")
 
 if __name__ == "__main__":

@@ -14,12 +14,14 @@ Pengganti render GitHub Actions yang antre. Background Blender 3D kampung
 
 Script-nya `render_v6_colab.py`: clone repo, install Blender 4.0.2 resmi +
 ffmpeg/xvfb, `npm ci`, probe still frame 1100 EEVEE lalu Cycles, pilih engine,
-render per chunk 82 frame (resumable: chunk jadi dilewati, folder kerja di
-Drive `MyDrive/ngonten-v6`), komposit chromakey, gabung + audio, bikin
+render per chunk 82 frame (resumable: chunk jadi di Drive
+`MyDrive/ngonten-v6/chunks` dilewati; tarball+ekstrak Blender, clone,
+node_modules, frame, komposit semua di `/content` lokal — ekstrak ke
+Drive bikin runtime putus), komposit chromakey, gabung + audio, bikin
 preview/contact sheet/crop/thumbnail, zip hasil.
 
 Env opsional sebelum Cell 2: `ENGINE=eevee|cycles`, `CYCLES_SAMPLES=32`,
-`CHUNK=82`, `WORKDIR=...`.
+`CHUNK=82`, `LOCALDIR=...`, `CHECKPOINT=...`.
 
 ## Risiko jujur
 
@@ -31,5 +33,5 @@ Env opsional sebelum Cell 2: `ENGINE=eevee|cycles`, `CYCLES_SAMPLES=32`,
   estimasi ~15-45 dtk/frame = 7-20 jam; bloom/SSR/GTAO khas EEVEE hilang,
   tapi refleksi glossy fisiknya lebih benar. Naikkan `CYCLES_SAMPLES`
   = lebih bersih, lebih lama.
-- Colab gratis bisa disconnect di tengah; karena itu folder kerja di Drive
+- Colab gratis bisa disconnect di tengah; karena itu checkpoint chunk di Drive
   dan render resumable per chunk. Jangan tutup tab selama Cell 2 jalan.
