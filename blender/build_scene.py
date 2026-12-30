@@ -24,9 +24,10 @@ def mat(name, col, rough=0.5, metal=0.0, coat=0.0, tex=None, texscale=5.0, bump=
         if k in bsdf.inputs: bsdf.inputs[k].default_value=0.08
     if alpha<1:
         bsdf.inputs['Alpha'].default_value=alpha
-        m.surface_render_method='DITHERED' if hasattr(m,'surface_render_method') else m.blend_method
-        try: m.blend_method='BLEND'
-        except Exception: pass
+        try: m.surface_render_method='DITHERED'
+        except Exception:
+            try: m.blend_method='BLEND'
+            except Exception: pass
     if emit:
         for k in ('Emission Color','Emission'):
             if k in bsdf.inputs: bsdf.inputs[k].default_value=(*emit,1)
