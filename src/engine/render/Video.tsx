@@ -35,15 +35,13 @@ const SideScene: React.FC<{S: SideState; d: any; height: number; hd: boolean}> =
   const st = stage(S.stageF), vel = velocities(S.stageF, st), cam = S.cam.p;
   const tod: Tod = S.mood.sunDisc > 0.5 && S.mood.skyMix < 0.6 ? 'golden' : 'day';
   return (<>
-    <color attach="background" args={['#2a3a6a']} />
+    <color attach="background" args={[(LOOKCFG as any).CHROMA ? '#ff00ff' : '#2a3a6a']} />
     <Rig S={S} />
     <MoodLights S={S} hd={hd} />
     <SetBefore d={d} f={S.stageF} st={st} cam={cam} vel={vel} tod={tod} />
     {st.people.map((p, i) => <Character key={i} c={p} f={S.stageF} cam={cam} vel={vel[i]} />)}
     <SetAfter d={d} f={S.stageF} st={st} cam={cam} vel={vel} tod={tod} />
-    <ContactShadows people={st.people} />
-    <Shafts S={S} /><Dust S={S} height={height} /><Practicals S={S} />
-    <Post S={ref} onBefore={() => setCharTint(charTintOf(ref.current))} />
+    {!(LOOKCFG as any).CHROMA && <><ContactShadows people={st.people} /><Shafts S={S} /><Dust S={S} height={height} /><Practicals S={S} /><Post S={ref} onBefore={() => setCharTint(charTintOf(ref.current))} /></>}
   </>);
 };
 
@@ -77,7 +75,7 @@ export const Video: React.FC = () => {
   }
   const flashOv = tr && tr.t.kind === 'flash' ? flashCutOverlay(tr.k) : 0;
   return (
-    <AbsoluteFill style={{backgroundColor: '#000'}}>
+    <AbsoluteFill style={{backgroundColor: (LOOKCFG as any).CHROMA ? '#ff00ff' : '#000'}}>
       {AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
       {/* slot 0 always mounted (stable WebGL context); A below, B on top with the dissolve alpha */}

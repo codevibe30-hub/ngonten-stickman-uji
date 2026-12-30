@@ -1,0 +1,44 @@
+name: still-v6
+"on":
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Install Blender + deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender ffmpeg xvfb libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 > /dev/null
+          blender --version | head -2
+          npm ci --no-audit --no-fund
+      - name: Blender background stills
+        run: |
+          mkdir -p bg
+          time xvfb-run -a blender -b --python blender/build_scene.py -- --still 60,800,974,1450 --out bg/frame_
+          ls -lh bg
+      - name: Character chroma stills
+        env:
+          VIDEO: tiangchars
+        run: |
+          for f in 59 799 973 1449; do npx remotion still src/index.ts Video char-$f.png --frame=$f --gl=swangle --timeout=180000; done
+          ls -lh char-*.png
+      - name: Composite stills
+        run: |
+          for pair in "60 59" "800 799" "974 973" "1450 1449"; do set -- $pair
+            ffmpeg -y -hide_banner -loglevel error -i bg/frame_$(printf %04d $1).png -i char-$2.png -filter_complex "[1:v]chromakey=0xFF00FF:0.16:0.06[fg];[0:v][fg]overlay=0:0" -frames:v 1 comp-$1.png
+          done
+          ls -lh comp-*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: still-v6
+          path: |
+            bg/*.png
+            char-*.png
+            comp-*.png
+          retention-days: 7
