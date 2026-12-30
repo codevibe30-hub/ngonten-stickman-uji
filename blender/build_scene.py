@@ -8,6 +8,8 @@ def arg(k, d):
     return argv[argv.index(k)+1] if k in argv else d
 START=int(arg('--start','1')); END=int(arg('--end','1633')); OUT=os.path.abspath(arg('--out','bg/frame_'))
 STILL=arg('--still','')  # comma frames -> render stills only
+ENGINE=arg('--engine','eevee').lower()  # eevee (default, GitHub) | cycles (fallback Colab)
+CYCLES_SAMPLES=int(arg('--cycles-samples','32'))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
@@ -414,10 +416,34 @@ sc.render.resolution_x=1080; sc.render.resolution_y=1920; sc.render.resolution_p
 sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGB'
 sc.render.film_transparent=False
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=-0.15
-try:
-    sc.render.engine='BLENDER_EEVEE_NEXT'
-except Exception:
-    sc.render.engine='BLENDER_EEVEE'
+if ENGINE=='cycles':
+    sc.render.engine='CYCLES'
+    cy=sc.cycles
+    cy.samples=CYCLES_SAMPLES; cy.use_adaptive_sampling=True; cy.adaptive_threshold=0.03
+    cy.use_denoising=True
+    try: cy.denoiser='OPENIMAGEDENOISE'
+    except Exception: pass
+    cy.max_bounces=6; cy.transparent_max_bounces=4
+    try:
+        prefs=bpy.context.preferences.addons['cycles'].preferences
+        for backend in ('OPTIX','CUDA'):
+            try:
+                prefs.compute_device_type=backend; prefs.get_devices()
+                gpus=[d for d in prefs.devices if d.type in ('OPTIX','CUDA')]
+                if gpus:
+                    for d in prefs.devices: d.use=(d in gpus)
+                    cy.device='GPU'; print('CYCLES GPU',backend,[d.name for d in gpus]); break
+            except Exception as e:
+                print('CYCLES backend gagal',backend,e)
+        else:
+            cy.device='CPU'; print('CYCLES CPU (GPU tidak ketemu)')
+    except Exception as e:
+        cy.device='CPU'; print('CYCLES CPU fallback',e)
+else:
+    try:
+        sc.render.engine='BLENDER_EEVEE_NEXT'
+    except Exception:
+        sc.render.engine='BLENDER_EEVEE'
 try:
     sc.eevee.taa_render_samples=16; sc.eevee.use_shadow_jitter_viewport=True
 except Exception: pass
