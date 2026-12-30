@@ -16,8 +16,9 @@ Jalankan DI COLAB saja (jangan di VM):
 Alur:
   1. clone/pull repo publik codevibe30-hub/ngonten-stickman-uji (lokal)
   2. ffmpeg + deps Chrome Remotion (apt), npm ci (lokal)
-  3. deteksi GPU, probe 3 still (frame 59/1100/1449) --gl=angle (GPU T4),
-     gagal -> fallback --gl=swangle; print estimasi jam sebelum render penuh
+  3. probe 3 still (frame 59/1100/1449) LANGSUNG --gl=swangle
+     (--gl=angle di Colab gagal "Error creating WebGL context" lalu runtime
+     disconnect 30 Des 2026, jadi angle di-skip total); print estimasi jam
   4. render Remotion per chunk 82 frame, chunk jadi disalin ke Drive
      MyDrive/ngonten-v6-threejs/chunks (resumable antar sesi; chunk yang
      sudah ada di Drive dilewati)
@@ -32,7 +33,7 @@ Env opsional:
   LOCALDIR=/content/...   folder kerja berat lokal
                           (default /content/ngonten-v6-threejs-local)
   CHECKPOINT=/content/drive/MyDrive/ngonten-v6-threejs
-  GL=auto|angle|swangle   default auto (probe)
+  GL diabaikan: selalu swangle (angle bikin runtime Colab disconnect)
   CHUNK=82                frame per chunk
   CONCURRENCY=2
 """
@@ -102,37 +103,47 @@ def gpu_info():
     return False
 
 def probe_gl(repo: Path, wd: Path, env, has_gpu: bool) -> str:
-    """Probe 3 still dulu (pola resep @barengrozi.ai) sebelum render penuh."""
-    want = os.environ.get("GL", "auto").lower()
-    if want in ("angle", "swangle"):
-        log("GL dipaksa:", want)
-        return want
-    order = ["angle", "swangle"] if has_gpu else ["swangle"]
-    for gl in order:
-        ok, t0 = True, time.time()
-        for f in (59, 1100, 1449):
-            out = wd / f"probe-{gl}-{f}.png"
-            if out.exists():
-                out.unlink()
-            try:
-                rc = run(["npx", "remotion", "still", "src/index.ts", "Video",
-                          str(out), f"--frame={f}", f"--gl={gl}",
-                          "--timeout=180000"], cwd=repo, env=env,
-                         timeout=600, check=False)
-            except subprocess.TimeoutExpired:
-                rc = -1
-            if rc != 0 or not out.exists() or out.stat().st_size < 50_000:
-                ok = False
-                break
-        dt = time.time() - t0
-        log(f"PROBE gl={gl}: {'OK' if ok else 'GAGAL'} 3 still {dt:.0f}s "
-            f"(~{dt/3:.1f}s/frame still, render video biasanya lebih cepat/frame)")
-        if ok:
-            log(f"GL terpilih: {gl}. Estimasi kasar render penuh "
-                f"{dt/3*TOTAL/3600:.1f} jam di 1 proses; concurrency "
-                f"{os.environ.get('CONCURRENCY', '2')} memangkasnya.")
-            return gl
-    raise SystemExit("Probe still gagal di angle dan swangle. Cek log di atas.")
+    """Probe 3 still swangle saja. Angle di-skip total: di Colab gagal
+    "Error creating WebGL context" lalu runtime disconnect (30 Des 2026).
+    Error probe dicetak jelas (tail log) lalu berhenti rapi, bukan diam."""
+    gl = "swangle"
+    log("GL: swangle langsung (angle di-skip total, bikin Colab disconnect)")
+    ok, t0, last = True, time.time(), ""
+    for f in (59, 1100, 1449):
+        out = wd / f"probe-{gl}-{f}.png"
+        if out.exists():
+            out.unlink()
+        cmd = ["npx", "remotion", "still", "src/index.ts", "Video",
+               str(out), f"--frame={f}", f"--gl={gl}", "--timeout=180000"]
+        log("$", " ".join(cmd))
+        try:
+            r = subprocess.run(cmd, cwd=repo, env=env, timeout=600,
+                               capture_output=True, text=True)
+            rc, last = r.returncode, (r.stdout or "") + (r.stderr or "")
+        except subprocess.TimeoutExpired as ex:
+            rc = -1
+            last = ((ex.stdout or b"").decode(errors="replace") if isinstance(ex.stdout, bytes) else (ex.stdout or "")) + \
+                   ((ex.stderr or b"").decode(errors="replace") if isinstance(ex.stderr, bytes) else (ex.stderr or ""))
+        if rc != 0 or not out.exists() or out.stat().st_size < 50_000:
+            ok = False
+            log(f"PROBE GAGAL frame {f} exit={rc} file={'ada' if out.exists() else 'tidak ada'}")
+            log("--- tail log probe (40 baris terakhir) ---")
+            print("\n".join(last.strip().splitlines()[-40:]) or "(log kosong)", flush=True)
+            log("--- akhir tail log ---")
+            break
+        log(f"PROBE frame {f} OK ({out.stat().st_size/1e3:.0f} KB, {time.time()-t0:.0f}s jalan)")
+    dt = time.time() - t0
+    if not ok:
+        raise SystemExit(
+            "PROBE SWANGLE GAGAL, render penuh TIDAK dimulai. Sesi Colab "
+            "tetap hidup, chunk Drive aman. Cek tail log probe di atas, "
+            "perbaiki penyebabnya, lalu jalankan lagi Cell 2 (chunk jadi "
+            "dilewati). Jangan ganti ke --gl=angle.")
+    log(f"PROBE gl={gl}: OK 3 still {dt:.0f}s (~{dt/3:.1f}s/frame still)")
+    log(f"GL terpilih: {gl}. Estimasi kasar render penuh "
+        f"{dt/3*TOTAL/3600:.1f} jam di 1 proses; concurrency "
+        f"{os.environ.get('CONCURRENCY', '2')} memangkasnya.")
+    return gl
 
 def main():
     if not Path("/content").is_dir() and not os.environ.get("ALLOW_LOCAL"):
@@ -194,7 +205,7 @@ def main():
          "-vf", "crop=1080:1080:0:420", out / "qa-background-threejs-v6.jpg"])
     # 3 still probe ikut dizip buat QA background sebelum/sesudah
     for f in (59, 1100, 1449):
-        for gl_name in ("angle", "swangle"):
+        for gl_name in ("swangle",):
             p = wd / f"probe-{gl_name}-{f}.png"
             if p.exists():
                 shutil.copyfile(p, out / f"still-probe-{f}.png")
