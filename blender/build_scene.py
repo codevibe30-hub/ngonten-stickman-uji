@@ -1,12 +1,12 @@
 # Background kampung Indonesia Blender 3D detail + SUPER glossy (v6 Baginda Raja)
 # Karakter tetap kit Ngonten (layer chroma Remotion), background ini murni Blender.
-import bpy, math, random, sys
+import bpy, math, random, sys, os
 from mathutils import Vector
 random.seed(7)
 argv = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 def arg(k, d):
     return argv[argv.index(k)+1] if k in argv else d
-START=int(arg('--start','1')); END=int(arg('--end','1633')); OUT=arg('--out','bg/frame_')
+START=int(arg('--start','1')); END=int(arg('--end','1633')); OUT=os.path.abspath(arg('--out','bg/frame_'))
 STILL=arg('--still','')  # comma frames -> render stills only
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
