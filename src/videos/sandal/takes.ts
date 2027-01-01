@@ -3,7 +3,7 @@ import {LINES} from './timeline';
 // Kamera zoom pembicara, maks 2 orang, cut cepat antar dialog (tiap dialog take sendiri, tanpa move pelan)
 export const PROPS:Props={
  sandalRoof:[[-0.78,2.18,2.42],[0.42,0.22,0.3]],
- sandalHand:[[0.38,1.42,2.82],[0.34,0.5,0.12]],
+ sandalHand:[[0.58,1.42,2.82],[0.34,0.5,0.12]],
  feetSri:[[-0.82,0.18,2.72],[0.42,0.22,0.3]],
  feetDarto:[[0.82,0.18,2.72],[0.42,0.22,0.3]],
 };

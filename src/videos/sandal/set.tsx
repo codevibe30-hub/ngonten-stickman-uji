@@ -113,7 +113,7 @@ const soleTex=(text?:string)=>{
  g.fillStyle='#e8442e'; g.beginPath(); g.ellipse(128,256,105,240,0,0,Math.PI*2); g.fill();
  g.strokeStyle='#7a1608'; g.lineWidth=14; g.stroke();
  g.fillStyle='#ffd23e'; for(let y=70;y<470;y+=42){g.beginPath();g.arc(128,y,13,0,Math.PI*2);g.fill();}
- if(text){g.fillStyle='#fff8e6';g.fillRect(18,140,220,240);g.fillStyle='#111';g.font='bold 27px sans-serif';g.textAlign='center';
+ if(text){g.fillStyle='#fff8e6';g.fillRect(38,140,180,240);g.fillStyle='#111';g.font='bold 24px sans-serif';g.textAlign='center';
   text.split('\\n').forEach((ln,i)=>g.fillText(ln,128,205+i*44));}
  const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; return tx;
 };
@@ -146,7 +146,7 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <Sandal p={[0.62,0.09,2.98]} r={[-Math.PI/2,0,-0.08]} s={0.95} col="#2a9df4"/>
     <Sandal p={[1.02,0.09,2.98]} r={[-Math.PI/2,0,0.08]} s={1.35} col="#2a9df4"/>
     {/* sandal di tangan Pak Darto, sol + tulisan menghadap kamera dialog 10-12 */}
-    {li>=9&&li<=12&&<Sandal p={[0.38,1.42,2.82]} r={[0,0,0.08]} s={1.02} text={"MILIK\nBU SRI\nJANGAN\nDIPINJAM\nPAK DARTO"}/>}
+    {li>=9&&li<=12&&<Sandal p={[0.58,1.42,2.82]} r={[0,0,0.08]} s={1.02} text={"MILIK\nBU SRI\nJANGAN\nDIPINJAM\nPAK DARTO"}/>}
   </>);
 };
 export const SetAfter: React.FC<P> = () => null;
