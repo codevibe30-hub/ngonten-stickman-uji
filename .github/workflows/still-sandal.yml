@@ -1,0 +1,33 @@
+name: still-sandal
+"on":
+  workflow_dispatch:
+jobs:
+  still:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 > /dev/null
+          npm ci --no-audit --no-fund
+      - name: Still dialog
+        env:
+          VIDEO: sandal
+        run: |
+          FRAMES="40 153 244 372 514 601 701 829 923 993 1079 1133 1231 1322 1395 1459 1593 1686 1804 1878"
+          F=$(echo $FRAMES | cut -d' ' -f$(( ${{ matrix.job }} + 1 )))
+          echo "dialog ${{ matrix.job }} frame $F"
+          npx remotion still src/index.ts Video out/still-${{ matrix.job }}.png --frame=$F --gl=swangle --timeout=180000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sandal-still-${{ matrix.job }}
+          path: out/still-${{ matrix.job }}.png
+          retention-days: 7
