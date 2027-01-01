@@ -12,11 +12,8 @@ export const PROPS:Props={
 export const TAKES:Take[]=(LINES as any).map((L:any,i:number)=>{
  const sp=L.who, sc=sceneOf(i);
  let sub=[sp], size:any='MS';
- if(i===0){sub=[sp,'prop:sandalRoof'];size='MS';}
- if(i===8){sub=[sp,'pakdarto'];size='MS';}
  if(i===9||i===11){sub=[sp,'prop:sandalHand'];size='CU';}
- if(i===10){sub=[sp];size='MCU';}
- if(i===14){sub=[sp,'pakdarto'];size='MS';}
+ if(i===10){sub=[sp];size='MS';}
  const az=sc.az+(sp==='busri'?5:-5);
  return {name:'l'+i,why:'zoom '+sp+' '+sc.name+' dialog '+(i+1),fill:false,enter:{kind:'cut'},keys:[
    K(L.start,sub,size,az,sc.el,40,{creep:0,push:1,zoom:size==='CU'?1.0:1.02})

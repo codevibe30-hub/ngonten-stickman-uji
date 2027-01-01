@@ -11,7 +11,7 @@ export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'sandal
 export const useSetData = () => null;
 type P = {d: null; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 export const ROD = {x: 1.8, base: 3.0, tip: 5.35, z: -1.4};
-const lookAt = (_t: number): Look => 'prestorm';
+const lookAt = (_t: number): Look => 'morning';
 
 // v3 (Baginda Raja 2027-01-01 18:58 "diorama nya jangan itu itu mulu"):
 // set global warung/surroundings/gerobak/motor v1-v2 DIBUANG. Tiap kelompok dialog
@@ -186,10 +186,9 @@ const Diorama1: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
     <mesh position={[0, 2.58, z]}><sphereGeometry args={[0.075, 12, 10]} /><primitive object={MAT.bulb} attach="material" /></mesh>
   </group>)}
   <pointLight position={[0, 2.45, 0.8]} intensity={9} distance={6} decay={1.8} color="#ffc37a" />
-  {/* foreground: tepi etalase kaca bawah frame */}
-  <M m={m.counterWood} p={[0, 0.32, 2.05]} s={[4.6, 0.64, 0.5]} />
-  <M m={m.glass} p={[0, 0.78, 2.05]} s={[4.6, 0.3, 0.46]} sh={false} />
-  <Streak p={[-1.3, 0.82, 2.3]} s={[1.5, 0.1]} r={[0, 0, 0.2]} m={GM.mid} />
+  {/* foreground: kardus + toples kecil tepi bawah frame saja */}
+  <M m={m.box4} p={[-1.85, 0.24, 1.9]} s={[0.62, 0.48, 0.52]} r={[0, 0.3, 0]} />
+  <M m={m.box1} p={[1.9, 0.2, 1.95]} s={[0.55, 0.4, 0.48]} r={[0, -0.25, 0]} />
 </group></Ink>; };
 
 // ---- DIORAMA 2: gang sempit — dinding bata + papan dua sisi, jemuran di atas kepala ----
@@ -197,7 +196,7 @@ const Diorama2: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <Clouds t={t} y={6.4} />
   <M m={m.curb} p={[0, -0.05, -1.2]} s={[3.1, 0.1, 10]} />
   {/* dinding kiri bata (wallPink) tinggi, kanan papan — gang menyempit ke belakang */}
-  <group position={[-1.85, 0, -1.2]} rotation={[0, 0.1, 0]}>
+  <group position={[-2.35, 0, -1.2]} rotation={[0, 0.07, 0]}>
     <M m={m.wallPink} p={[0, 1.9, 0]} s={[0.22, 3.8, 10]} />
     <M m={m.tile} p={[-0.35, 4.05, 0]} s={[1.5, 0.09, 10]} r={[0, 0, 0.42]} />
     {[1.8, -0.6, -3.0].map((z, i) => <group key={'w' + i}>
@@ -205,7 +204,7 @@ const Diorama2: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
     </group>)}
     <M m={MAT.moss as any} p={[0.14, 0.22, 1.2]} s={[0.06, 0.44, 2.6]} sh={false} />
   </group>
-  <group position={[1.85, 0, -1.2]} rotation={[0, -0.1, 0]}>
+  <group position={[2.35, 0, -1.2]} rotation={[0, -0.07, 0]}>
     <M m={m.plank} p={[0, 1.7, 0]} s={[0.2, 3.4, 10]} />
     <M m={m.zinc} p={[0.4, 3.62, 0]} s={[1.7, 0.07, 10]} r={[0, 0, -0.38]} />
     <M m={m.door} p={[-0.13, 1.0, -1.9]} s={[0.07, 2.0, 0.95]} />
@@ -216,9 +215,9 @@ const Diorama2: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <M m={m.wallYel} p={[-0.9, 1.1, -5.9]} s={[1.7, 2.2, 0.3]} /><M m={m.tile} p={[-0.9, 2.45, -5.9]} s={[2.0, 0.09, 0.9]} r={[0.5, 0, 0]} />
   {/* jemuran dua tali diagonal di atas kepala tokoh */}
   {[[2.95, 1.15], [3.25, -0.85]].map(([y, z], r) => <group key={'jem' + r}>
-    <Tb a={[-1.75, y, z]} b={[1.75, y - 0.18, z - 0.5]} r={0.013} m={m.cable} />
+    <Tb a={[-2.25, y, z]} b={[2.25, y - 0.18, z - 0.5]} r={0.013} m={m.cable} />
     {[m.box3, m.frame, m.box2, m.box1, m.wallMint].map((mm, i) =>
-      <M key={i} m={mm} p={[-1.35 + i * 0.68, y - 0.42 - i * 0.035, z - i * 0.1]} s={[0.56, 0.8, 0.03]}
+      <M key={i} m={mm} p={[-1.7 + i * 0.85, y - 0.42 - i * 0.035, z - i * 0.1]} s={[0.56, 0.8, 0.03]}
         r={[0, 0.16 * Math.sin(t * 1.7 + i + r * 2), 0]} />)}
   </group>)}
   {/* genangan planar reflection + ember + kardus foreground */}
@@ -242,7 +241,7 @@ const Diorama3: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   {[3.1, 2.35, 1.6].map((r, i) => <mesh key={'ring' + i} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015 + i * 0.008, -0.4]} receiveShadow>
     <ringGeometry args={[r - 0.3, r, 44]} /><meshStandardMaterial color={['#cbb28c', '#c9b18c', '#bfa87e'][i]} roughness={0.9} /></mesh>)}
   {/* sumur batu melingkar tengah-belakang + katrol timba */}
-  <group position={[0, 0, -1.85]}>
+  <group position={[0, 0, -2.05]}>
     <M g={G.cyl32} m={m.curb} p={[0, 0.42, 0]} s={[0.95, 0.84, 0.95]} />
     <M g={G.cyl32} m={MAT.stone as any} p={[0, 0.88, 0]} s={[1.02, 0.12, 1.02]} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.86, 0]} material={MAT.puddle}><circleGeometry args={[0.8, 32]} /></mesh>
@@ -256,7 +255,7 @@ const Diorama3: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
     <M g={G.cyl} m={m.glass} p={[0, 1.44, 0]} s={[0.18, 0.03, 0.18]} sh={false} />
   </group>
   {/* kanopi pisang melengkung dua sisi + kelapa belakang */}
-  {Banana({x: -2.9, z: -1.5, s: 1.25, t, ry: 0.5})} {Banana({x: 3.0, z: -1.7, s: 1.15, t, ry: -0.6})}
+  {Banana({x: -2.35, z: -1.35, s: 1.2, t, ry: 0.5})} {Banana({x: 2.45, z: -1.55, s: 1.1, t, ry: -0.6})}
   <group position={[4.3, 0, -3.6]}><Tb a={[0, 0, 0]} b={[0.8, 6.4, 0.2]} r={0.15} m={m.trunk} />
     {Array.from({length: 7}, (_, j) => <mesh key={j} geometry={G.plane} material={m.leaf} position={[0.8, 6.4, 0.2]}
       rotation={[1.1, j / 7 * Math.PI * 2, 0]} scale={[0.6, 2.4, 1]} />)}</group>
@@ -308,9 +307,9 @@ const Diorama5: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   {Array.from({length: 12}, (_, i) => <M key={'nok' + i} g={G.cyl} m={m.tile} p={[-4.1 + i * 0.75, 2.52, -2.95]} s={[0.3, 0.62, 0.3]} r={[0, 0, Math.PI / 2]} />)}
   {/* gelombang seng FOREGROUND bawah frame (rusuk besar dekat kamera) */}
   {[-2.6, -1.55, -0.5, 0.55, 1.6, 2.65].map((x, i) => (
-    <mesh key={'wave' + i} position={[x, 0.32, 2.15]} rotation={[0.34, 0, 0]} material={i % 3 === 2 ? MAT.zincRust : MAT.zincGloss} castShadow receiveShadow>
+    <mesh key={'wave' + i} position={[x, 0.05, 2.45]} rotation={[0.34, 0, 0]} material={i % 3 === 2 ? MAT.zincRust : MAT.zincGloss} castShadow receiveShadow>
       <boxGeometry args={[0.16, 0.14, 2.4]} /></mesh>))}
-  <group position={[0, 0.18, 2.35]} rotation={[0.34, 0, 0]}><M m={m.zinc} s={[7.6, 0.07, 2.2]} /></group>
+  <group position={[0, -0.08, 2.6]} rotation={[0.34, 0, 0]}><M m={m.zinc} s={[7.6, 0.07, 2.2]} /></group>
   {/* antena TV + kabel + layangan nyangkut */}
   <Tb a={[-3.15, 1.9, -2.2]} b={[-3.15, 4.9, -2.2]} r={0.03} m={m.pole} />
   {[4.75, 4.35, 3.95].map((y, i) => <Tb key={'ant' + i} a={[-3.15 - (0.75 - i * 0.18), y, -2.2]} b={[-3.15 + (0.75 - i * 0.18), y, -2.2]} r={0.018} m={m.pole} />)}
@@ -354,7 +353,7 @@ const Diorama6: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
       <M m={m.frame} p={[0.62, 1.45, 1.03]} s={[0.95, 0.8, 0.06]} /><M m={m.win} p={[0.62, 1.45, 1.07]} s={[0.8, 0.65, 0.05]} sh={false} />
     </group>))}
   {/* tiang listrik berderet mengecil ke kanan + kabel melengkung */}
-  {[[-3.9, 0.62, 1], [-0.4, 0.32, 0.88], [3.1, 0.02, 0.76]].map(([x, y, s]: any, i) => <group key={'pole' + i} position={[x, y, -0.95]} scale={[s, s, s]}>
+  {[[-3.9, 0.62, 1], [-0.4, 0.32, 0.88], [3.1, 0.02, 0.76]].map(([x, y, s]: any, i) => <group key={'pole' + i} position={[x, y, -0.55]} scale={[s, s, s]}>
     <M g={G.cyl8} m={m.pole} p={[0, 3.1, 0]} s={[0.1, 6.2, 0.1]} />
     <M m={m.pole} p={[0, 5.85, 0]} s={[1.45, 0.09, 0.09]} />
     <M g={G.cyl} m={m.frame} p={[-0.5, 5.66, 0]} s={[0.075, 0.2, 0.075]} />
@@ -436,7 +435,7 @@ const Diorama8: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
     </group>))}
   {Banana({x: -3.4, z: -2.2, s: 1.1, t})}
   {/* GEROBAK BESAR foreground kanan: etalase kaca, roda, kompor, LPG */}
-  <group position={[2.05, 0, 1.15]} rotation={[0, -0.32, 0]}>
+  <group position={[2.5, 0, 0.65]} rotation={[0, -0.32, 0]}>
     <M m={m.cartBody} p={[0, 0.78, 0]} s={[1.9, 1.15, 1.0]} />
     <M m={m.cartTrim} p={[0, 1.38, 0]} s={[1.96, 0.07, 1.06]} />
     <M m={m.goreng} p={[-0.25, 1.68, 0]} s={[1.25, 0.5, 0.85]} />
@@ -552,9 +551,9 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <mesh position={[0, 3.4, -12]}><planeGeometry args={[44, 7.5]} />
       <meshBasicMaterial color="#cfe0e8" transparent opacity={0.18} depthWrite={false} fog={false} /></mesh>
     {/* sandal kaki ngikut posisi tokoh tiap diorama: Bu Sri satu sandal, Pak Darto sempit sebelah */}
-    <Sandal p={[sc.bs[0] - 0.16, sc.bs[1] + 0.09, sc.bs[2] + 0.36]} r={[-Math.PI / 2, 0, 0.1]} s={1.35} />
-    <Sandal p={[sc.pd[0] - 0.2, sc.pd[1] + 0.09, sc.pd[2] + 0.36]} r={[-Math.PI / 2, 0, -0.08]} s={0.95} col="#2a9df4" />
-    <Sandal p={[sc.pd[0] + 0.2, sc.pd[1] + 0.09, sc.pd[2] + 0.36]} r={[-Math.PI / 2, 0, 0.08]} s={1.35} col="#2a9df4" />
+    <Sandal p={[sc.bs[0] - 0.16, sc.bs[1] + 0.09, sc.bs[2] + 0.36]} r={[-Math.PI / 2, 0, 0.1]} s={1.0} />
+    <Sandal p={[sc.pd[0] - 0.2, sc.pd[1] + 0.09, sc.pd[2] + 0.36]} r={[-Math.PI / 2, 0, -0.08]} s={0.72} col="#2a9df4" />
+    <Sandal p={[sc.pd[0] + 0.2, sc.pd[1] + 0.09, sc.pd[2] + 0.36]} r={[-Math.PI / 2, 0, 0.08]} s={1.0} col="#2a9df4" />
     {/* sandal di tangan Pak Darto, sol + tulisan besar menghadap kamera dialog 10-12 */}
     {li >= 9 && li <= 11 && <Sandal p={[0.28, 2.28, 0.42]} r={[0, 0, 0.06]} s={1.5} text={"MILIK\nBU SRI\nJANGAN\nDIPINJAM\nPAK DARTO"} />}
   </>);
