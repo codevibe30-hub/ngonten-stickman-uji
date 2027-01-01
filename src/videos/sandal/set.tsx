@@ -13,6 +13,9 @@ type P = {d: null; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3
 export const ROD = {x: 1.8, base: 3.0, tip: 5.35, z: -1.4};
 const lookAt = (_t: number): Look => 'morning';
 
+// v4 (Baginda Raja 19:44 "masih ada wakrip bu sri segala"): papan fascia WARKOP
+// DIHAPUS TOTAL + poster berteks dibuang, dinding cokelat berulang diganti warna
+// arsitektur beda tiap diorama, sandal atap turun ke talang foreground kelihatan.
 // v3 (Baginda Raja 2027-01-01 18:58 "diorama nya jangan itu itu mulu"):
 // set global warung/surroundings/gerobak/motor v1-v2 DIBUANG. Tiap kelompok dialog
 // dirender HANYA dioramanya sendiri (Diorama0..9), bentuk/layout/kedalaman/arsitektur
@@ -121,8 +124,8 @@ const Diorama0: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <M m={m.yard} p={[0, -0.06, 0.6]} s={[13, 0.12, 9]} />
   <M m={m.road} p={[0, 0.01, 3.4]} s={[13, 0.04, 3.2]} />
   {/* dinding warung rendah di belakang tokoh, papan vertikal */}
-  <M m={m.plank} p={[0, 1.05, -1.55]} s={[7.6, 2.1, 0.18]} />
-  <M m={m.fascia} p={[-1.9, 1.78, -1.42]} s={[2.7, 0.5, 0.06]} />
+  <M m={m.wallMint} p={[0, 1.05, -1.55]} s={[7.6, 2.1, 0.18]} />
+  <M m={m.wallBlue} p={[-2.5, 0.55, -1.44]} s={[2.2, 1.1, 0.05]} sh={false} />
   <M m={m.win} p={[2.15, 1.25, -1.43]} s={[1.15, 0.95, 0.06]} /><M m={m.frame} p={[2.15, 1.25, -1.4]} s={[1.3, 0.09, 0.05]} sh={false} />
   {/* BIDANG SENG MIRING BESAR dari bubungan tinggi ke talang di atas kepala tokoh */}
   <group position={[0, 3.05, -0.55]} rotation={[0.42, 0, 0]}>
@@ -136,8 +139,8 @@ const Diorama0: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <Streak p={[-1.2, 3.28, -0.15]} s={[3.6, 0.3]} r={[-Math.PI / 2 + 0.42, 0, 0.15]} m={GM.mid} />
   <Streak p={[1.9, 2.86, 0.62]} s={[2.6, 0.2]} r={[-Math.PI / 2 + 0.42, 0, 0.15]} m={GM.strong} />
   {/* sepasang sandal REBAH di seng, besar dan kelihatan */}
-  <Sandal p={[0.32, 2.42, 0.78]} r={[-Math.PI / 2 + 0.42, 0, 0.18]} s={1.85} />
-  <Sandal p={[0.88, 2.46, 0.7]} r={[-Math.PI / 2 + 0.42, 0, -0.14]} s={1.85} />
+  <Sandal p={[0.95, 2.16, 1.28]} r={[-Math.PI / 2 + 0.75, 0, 0.18]} s={2.3} />
+  <Sandal p={[1.62, 2.2, 1.22]} r={[-Math.PI / 2 + 0.75, 0, -0.14]} s={2.3} />
   {/* tiang penyangga talang dua sisi frame */}
   {[-3.3, 3.3].map((x, i) => <M key={i} m={m.post} p={[x, 1.17, 1.08]} s={[0.14, 2.34, 0.14]} />)}
   {/* foreground: pot + ember + batu tepi jalan */}
@@ -150,9 +153,9 @@ const Diorama0: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
 const Diorama1: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
   <M m={m.counterTop} p={[0, -0.05, -1.6]} s={[7.4, 0.1, 9.5]} />
   {/* dinding + langit-langit lorong */}
-  <M m={m.plankD} p={[-2.55, 1.6, -1.6]} s={[0.16, 3.2, 9.5]} />
-  <M m={m.plankD} p={[2.55, 1.6, -1.6]} s={[0.16, 3.2, 9.5]} />
-  <M m={m.plank} p={[0, 3.22, -1.6]} s={[5.3, 0.14, 9.5]} />
+  <M m={m.wallBlue} p={[-2.55, 1.6, -1.6]} s={[0.16, 3.2, 9.5]} />
+  <M m={m.wallYel} p={[2.55, 1.6, -1.6]} s={[0.16, 3.2, 9.5]} />
+  <M m={m.wallMint} p={[0, 3.22, -1.6]} s={[5.3, 0.14, 9.5]} />
   {[0.9, -1.1, -3.1].map((z, i) => <M key={'beam' + i} m={m.post} p={[0, 3.02, z]} s={[5.2, 0.16, 0.16]} />)}
   {/* pintu terang di ujung lorong (background) */}
   <M m={m.skyH} p={[0, 1.45, -6.25]} s={[1.7, 2.9, 0.08]} sh={false} />
@@ -205,10 +208,9 @@ const Diorama2: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
     <M m={MAT.moss as any} p={[0.14, 0.22, 1.2]} s={[0.06, 0.44, 2.6]} sh={false} />
   </group>
   <group position={[2.35, 0, -1.2]} rotation={[0, -0.07, 0]}>
-    <M m={m.plank} p={[0, 1.7, 0]} s={[0.2, 3.4, 10]} />
+    <M m={m.wallPink} p={[0, 1.7, 0]} s={[0.2, 3.4, 10]} />
     <M m={m.zinc} p={[0.4, 3.62, 0]} s={[1.7, 0.07, 10]} r={[0, 0, -0.38]} />
     <M m={m.door} p={[-0.13, 1.0, -1.9]} s={[0.07, 2.0, 0.95]} />
-    <M m={m.poster} p={[-0.14, 2.0, 1.15]} s={[0.05, 1.05, 0.8]} sh={false} />
   </group>
   {/* ujung gang: cahaya + rumah jauh */}
   <M m={m.skyH} p={[0, 1.9, -6.3]} s={[3.4, 3.8, 0.1]} sh={false} />
@@ -272,7 +274,7 @@ const Diorama4: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <Hills /><Clouds t={t} />
   <M m={m.yard} p={[0, -0.06, 0.4]} s={[13, 0.12, 9]} />
   {/* dinding + bidang seng miring belakang tangga */}
-  <M m={m.plank} p={[0.6, 1.15, -1.9]} s={[8.2, 2.3, 0.18]} />
+  <M m={m.wallYel} p={[0.6, 1.15, -1.9]} s={[8.2, 2.3, 0.18]} />
   <group position={[0.6, 3.0, -1.15]} rotation={[0.4, 0, 0]}><M m={m.zinc} s={[8.8, 0.07, 3.1]} /></group>
   <ZincRidges cx={0.6} cy={3.07} cz={-1.15} w={8.8} len={3.1} ang={0.4} />
   <Streak p={[2.0, 3.05, -0.55]} s={[2.8, 0.22]} r={[-Math.PI / 2 + 0.4, 0, 0.12]} m={GM.strong} />
@@ -379,7 +381,7 @@ const Diorama7: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <Hills /><Clouds t={t} />
   <M m={m.yard} p={[0, -0.06, 1.2]} s={[13, 0.12, 8]} />
   {/* badan rumah panggung di belakang */}
-  <M m={m.wallMint} p={[0, 2.15, -2.15]} s={[7.8, 3.1, 0.22]} />
+  <M m={m.wallBlue} p={[0, 2.15, -2.15]} s={[7.8, 3.1, 0.22]} />
   <M m={m.door} p={[0, 1.85, -2.0]} s={[1.05, 2.5, 0.09]} />
   {[-2.6, 2.6].map((x, i) => <group key={'win' + i}>
     <M m={m.frame} p={[x, 2.45, -2.0]} s={[1.35, 1.25, 0.08]} />
@@ -390,7 +392,7 @@ const Diorama7: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <M m={m.tile} p={[0, 4.25, -1.55]} s={[8.8, 0.1, 3.4]} r={[0.46, 0, 0]} />
   {Array.from({length: 14}, (_, i) => <M key={'gt' + i} m={m.tile} p={[-3.9 + i * 0.6, 3.72, -0.28]} s={[0.5, 0.08, 0.55]} r={[0.46, 0, 0]} sh={false} />)}
   {/* PLATFORM PANGGUNG kayu + tiang penyangga + kolong gelap */}
-  <M m={m.plank} p={[0, 0.5, -0.55]} s={[7.4, 0.16, 3.3]} />
+  <M m={m.bench} p={[0, 0.5, -0.55]} s={[7.4, 0.16, 3.3]} />
   <M m={m.hand} p={[0, 0.2, -0.55]} s={[7.0, 0.44, 2.9]} sh={false} />
   {[-3.4, -1.7, 0, 1.7, 3.4].map((x, i) => <M key={'stilt' + i} m={m.post} p={[x, 0.22, 1.0]} s={[0.16, 0.5, 0.16]} />)}
   {[-3.45, 3.45].map((x, i) => <M key={'pillar' + i} m={m.post} p={[x, 2.05, 0.95]} s={[0.17, 3.1, 0.17]} />)}
@@ -489,7 +491,7 @@ const Diorama9: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <Hills /><Clouds t={t} y={6.0} />
   <M g={G.cyl32} m={m.yard} p={[0, -0.07, 0]} s={[6.2, 0.14, 6.2]} />
   {/* platform kayu pos */}
-  <M m={m.plank} p={[0, 0.3, -0.35]} s={[5.6, 0.16, 4.3]} />
+  <M m={m.bench} p={[0, 0.3, -0.35]} s={[5.6, 0.16, 4.3]} />
   {[-2.55, -0.85, 0.85, 2.55].map((x, i) => <M key={'base' + i} m={m.post} p={[x, 0.12, 1.55]} s={[0.18, 0.28, 0.18]} />)}
   {/* empat tiang sudut + balok keliling */}
   {[[-2.55, 1.55], [2.55, 1.55], [-2.55, -2.25], [2.55, -2.25]].map(([x, z], i) =>
@@ -503,7 +505,7 @@ const Diorama9: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <M g={G.cone} m={m.tile} p={[0, 5.35, -0.35]} s={[2.2, 1.15, 1.8]} r={[0, Math.PI / 4, 0]} />
   <M g={G.sph} m={m.box3} p={[0, 6.02, -0.35]} s={[0.13, 0.2, 0.13]} sh={false} />
   {/* dinding belakang rendah + papan jadwal ronda */}
-  <M m={m.plankD} p={[0, 1.05, -2.28]} s={[5.3, 1.35, 0.14]} />
+  <M m={m.wallPink} p={[0, 1.05, -2.28]} s={[5.3, 1.35, 0.14]} />
   <M m={m.box4} p={[-1.35, 2.15, -2.18]} s={[1.7, 1.15, 0.06]} />
   <M m={m.box3} p={[-1.35, 2.55, -2.14]} s={[1.5, 0.28, 0.04]} sh={false} />
   {[0, 1, 2, 3].map((i) => <M key={'jd' + i} m={m.win} p={[-1.35, 2.18 - i * 0.24, -2.14]} s={[1.3, 0.09, 0.04]} sh={false} />)}
