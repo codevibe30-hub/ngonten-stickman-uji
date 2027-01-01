@@ -10,7 +10,7 @@ export const PROPS:Props={
 };
 export const TAKES:Take[]=(LINES as any).map((L:any,i:number)=>{
  const sp=L.who, sc=sceneOf(i);
- let sub=[sp], size:any='CU';
+ let sub=[sp], size:any='MCU';
  if(i===0){sub=[sp,'prop:sandalRoof'];size='MCU';}
  if(i===2){sub=[sp];size='MCU';}
  if(i===5||i===6){sub=[sp];size='MS';}
@@ -19,7 +19,7 @@ export const TAKES:Take[]=(LINES as any).map((L:any,i:number)=>{
  if(i===14||i===15){sub=[sp];size='MS';}
  const az=sc.az+(sp==='busri'?5:-5);
  return {name:'l'+i,why:'zoom '+sp+' '+sc.name+' dialog '+(i+1),fill:false,enter:{kind:'cut'},keys:[
-   K(L.start,sub,size,az,sc.el,40,{creep:0,push:1,zoom:size==='CU'?1.3:1.08})
+   K(L.start,sub,size,az,sc.el,40,{creep:0,push:1,zoom:size==='CU'?1.0:1.02})
  ]};
 });
 export const KICKS:Kick[]=[]; export const WHIPS:Whip[]=[]; export const FLASHES:Flash[]=[];

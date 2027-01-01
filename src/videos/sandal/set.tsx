@@ -115,7 +115,7 @@ const soleTex=(text?:string)=>{
  g.strokeStyle='#7a1608'; g.lineWidth=14; g.stroke();
  g.fillStyle='#ffd23e'; for(let y=70;y<470;y+=42){g.beginPath();g.arc(128,y,13,0,Math.PI*2);g.fill();}
  if(text){g.fillStyle='#fff8e6';g.fillRect(28,105,200,310);g.strokeStyle='#111';g.lineWidth=6;g.strokeRect(28,105,200,310);g.fillStyle='#111';g.font='bold 34px sans-serif';g.textAlign='center';
-  text.split('\\n').forEach((ln,i)=>g.fillText(ln,128,178+i*56));}
+  text.split('\n').forEach((ln,i)=>g.fillText(ln,128,178+i*56));}
  const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; return tx;
 };
 const Sandal:React.FC<{p:[number,number,number];r?:[number,number,number];s?:number;text?:string;col?:string}>=({p,r=[0,0,0],s=1,text,col})=>{
@@ -271,8 +271,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <Gloss t={t} strike={-9} wet={false} />
     <SceneSets li={li} t={t} />
     {/* sepasang sandal REBAH di bidang seng atap (bukan menggantung papan), dialog awal + tangga */}
-    {li<12&&<><Sandal p={[-0.95,2.68,2.02]} r={[-Math.PI/2+0.11,0,0.16]} s={1.55}/>
-    <Sandal p={[-0.48,2.7,1.98]} r={[-Math.PI/2+0.11,0,-0.12]} s={1.55}/></>}
+    {li<12&&<><Sandal p={[-0.95,2.6,2.48]} r={[-Math.PI/2+0.11,0,0.16]} s={1.7}/>
+    <Sandal p={[-0.45,2.62,2.5]} r={[-Math.PI/2+0.11,0,-0.12]} s={1.7}/></>}
     {/* sandal kaki ngikut posisi tokoh tiap lokasi: Bu Sri satu sandal, Pak Darto sempit sebelah */}
     {(()=>{const sc=sceneOf(li);return <>
       <Sandal p={[sc.bs[0]-0.16,sc.bs[1]+0.09,sc.bs[2]+0.36]} r={[-Math.PI/2,0,0.1]} s={1.35}/>

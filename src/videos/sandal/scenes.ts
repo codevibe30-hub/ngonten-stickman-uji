@@ -5,8 +5,8 @@ export type Scene = {name: string; bs: V3; pd: V3; az: number; el: number};
 export const SCENES: Scene[] = [
   {name: 'depan warung atap seng', bs: [-0.82, 0, 2.62], pd: [0.82, 0, 2.62], az: 12, el: 7},
   {name: 'dalam warung rak toples sachet', bs: [-1.55, 0, 0.62], pd: [0.05, 0, 0.62], az: -15, el: 4},
-  {name: 'gang samping jemuran', bs: [-5.65, 0, 2.35], pd: [-4.25, 0, 2.35], az: 19, el: 5},
-  {name: 'bawah pohon pisang halaman', bs: [4.55, 0, 2.45], pd: [5.95, 0, 2.45], az: -17, el: 5},
+  {name: 'gang samping jemuran', bs: [-6.6, 0, 2.35], pd: [-5.25, 0, 2.35], az: 19, el: 5},
+  {name: 'bawah pohon pisang halaman', bs: [5.35, 0, 2.45], pd: [6.7, 0, 2.45], az: -17, el: 5},
   {name: 'tangga naik atap', bs: [1.15, 0, 2.75], pd: [2.62, 1.02, 2.18], az: 11, el: -7},
   {name: 'close sol latar atap langit', bs: [1.15, 0, 2.75], pd: [2.62, 1.02, 2.18], az: -9, el: -15},
   {name: 'jalan kampung tiang listrik', bs: [-1.7, 0, 5.7], pd: [-0.3, 0, 5.7], az: 31, el: 6},
