@@ -5,7 +5,7 @@
 import type {V3} from '../../engine/core/clock';
 export type Scene = {name: string; bs: V3; pd: V3; az: number; el: number};
 export const SCENES: Scene[] = [
-  {name: 'diorama atap seng miring foreground besar', bs: [-0.8, 0, 0.55], pd: [0.85, 0, 0.55], az: 14, el: 10},
+  {name: 'diorama atap seng miring foreground besar', bs: [-0.8, 0, 0.55], pd: [0.85, 0, 0.55], az: 14, el: -3},
   {name: 'diorama interior lorong rak warung', bs: [-0.72, 0, 0.35], pd: [0.72, 0, 0.35], az: -10, el: 3},
   {name: 'diorama gang sempit dinding dua sisi jemuran atas', bs: [-0.62, 0, 0.4], pd: [0.62, 0, 0.4], az: 10, el: 6},
   {name: 'diorama halaman sumur melingkar pohon pisang', bs: [-0.8, 0, 0.65], pd: [0.8, 0, 0.65], az: -18, el: 8},

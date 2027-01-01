@@ -298,8 +298,8 @@ const Diorama4: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
 const Diorama5: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
   <Clouds t={t} y={4.6} /><Hills />
   {/* bidang seng miring tempat Pak Darto berdiri */}
-  <group position={[0, 1.55, -0.9]} rotation={[0.34, 0, 0]}><M m={m.zinc} s={[9.5, 0.08, 4.6]} /></group>
-  <ZincRidges cx={0} cy={1.63} cz={-0.9} w={9.5} len={4.6} ang={0.34} />
+  <group position={[0, 1.75, -1.55]} rotation={[0.34, 0, 0]}><M m={m.zinc} s={[9.5, 0.08, 3.4]} /></group>
+  <ZincRidges cx={0} cy={1.83} cz={-1.55} w={9.5} len={3.4} ang={0.34} />
   <Streak p={[-1.6, 1.95, -0.35]} s={[3.2, 0.26]} r={[-Math.PI / 2 + 0.34, 0, 0.14]} m={GM.mid} />
   <Streak p={[2.1, 1.62, 0.45]} s={[2.4, 0.18]} r={[-Math.PI / 2 + 0.34, 0, 0.14]} m={GM.strong} />
   {/* bubungan + genteng nok di belakang atas */}
