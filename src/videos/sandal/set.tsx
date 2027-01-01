@@ -215,7 +215,7 @@ const Diorama2: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <M m={m.skyH} p={[0, 1.9, -6.3]} s={[3.4, 3.8, 0.1]} sh={false} />
   <M m={m.wallYel} p={[-0.9, 1.1, -5.9]} s={[1.7, 2.2, 0.3]} /><M m={m.tile} p={[-0.9, 2.45, -5.9]} s={[2.0, 0.09, 0.9]} r={[0.5, 0, 0]} />
   {/* jemuran dua tali diagonal di atas kepala tokoh */}
-  {[[2.55, 1.15], [2.82, -0.85]].map(([y, z], r) => <group key={'jem' + r}>
+  {[[2.3, 1.15], [2.55, -0.85]].map(([y, z], r) => <group key={'jem' + r}>
     <Tb a={[-2.25, y, z]} b={[2.25, y - 0.18, z - 0.5]} r={0.013} m={m.cable} />
     {[m.box3, m.frame, m.box2, m.box1, m.wallMint].map((mm, i) =>
       <M key={i} m={mm} p={[-1.7 + i * 0.85, y - 0.42 - i * 0.035, z - i * 0.1]} s={[0.56, 0.8, 0.03]}
@@ -435,7 +435,7 @@ const Diorama8: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
     </group>))}
   {Banana({x: -3.4, z: -2.2, s: 1.1, t})}
   {/* GEROBAK BESAR foreground kanan: etalase kaca, roda, kompor, LPG */}
-  <group position={[3.15, 0, 0.1]} rotation={[0, -0.32, 0]}>
+  <group position={[4.25, 0, -0.7]} rotation={[0, -0.32, 0]}>
     <M m={m.cartBody} p={[0, 0.78, 0]} s={[1.9, 1.15, 1.0]} />
     <M m={m.cartTrim} p={[0, 1.38, 0]} s={[1.96, 0.07, 1.06]} />
     <M m={m.goreng} p={[-0.25, 1.68, 0]} s={[1.25, 0.5, 0.85]} />
