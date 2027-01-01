@@ -476,7 +476,7 @@ const Diorama8: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
     <M g={G.cyl} m={m.box2} p={[0, 0.78, 0]} s={[0.08, 0.14, 0.08]} />
     <Streak p={[-0.12, 0.42, 0.2]} s={[0.05, 0.5]} r={[0, 0, 0.1]} m={GM.strong} />
   </group>
-  {[-2.2, -0.55].map((x, i) => <group key={'stool' + i} position={[x, 0, 2.35]} rotation={[0, 0.4 - i * 0.7, 0]}>
+  {[-3.1, -2.35].map((x, i) => <group key={'stool' + i} position={[x, 0, 1.55]} rotation={[0, 0.4 - i * 0.7, 0]}>
     <M m={i ? m.box2 : m.box3} p={[0, 0.46, 0]} s={[0.46, 0.06, 0.44]} />
     <M m={i ? m.box2 : m.box3} p={[0, 0.82, -0.21]} s={[0.46, 0.68, 0.06]} />
     {[[-0.19, -0.17], [0.19, -0.17], [-0.19, 0.17], [0.19, 0.17]].map(([lx, lz], j) =>
