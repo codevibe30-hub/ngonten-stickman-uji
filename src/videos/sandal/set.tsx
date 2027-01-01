@@ -1,286 +1,562 @@
 import React from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
-import {Warung, Bench, Gerobak, Surroundings, Motor, KM} from '../../engine/kits/kampung/world';
+import {KM} from '../../engine/kits/kampung/world';
 import {Ink, M, G, Tb} from '../../engine/kits/royalcourt/mats';
 import {Atmos, type Look} from '../../engine/kits/stormtown';
 import {LINES} from './timeline';
 import {sceneOf} from './scenes';
 import type {Stage} from './stage';
-import {Recipe} from './recipe';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'sandal/mix.wav', bed: null};
 export const useSetData = () => null;
 type P = {d: null; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
-// tiang besi di atap seng lumbung/warung kampung: pangkal di bubungan, ujung jauh di atas atap
 export const ROD = {x: 1.8, base: 3.0, tip: 5.35, z: -1.4};
 const lookAt = (_t: number): Look => 'prestorm';
 
-// v6 three.js dari v5: SUPER glossy/mengkilat biar kelihatan 3D — highlight specular kuat hanya di permukaan keras
-// (tiang besi, atap seng, toples kaca, gerobak, tabung LPG, jalan basah, motor), muka/baju karakter tetap matte.
+// v3 (Baginda Raja 2027-01-01 18:58 "diorama nya jangan itu itu mulu"):
+// set global warung/surroundings/gerobak/motor v1-v2 DIBUANG. Tiap kelompok dialog
+// dirender HANYA dioramanya sendiri (Diorama0..9), bentuk/layout/kedalaman/arsitektur
+// beda total, foreground-midground-background berlapis, elemen kampung Indonesia,
+// resep background permanen: procedural texture kit, softbox key kiri depan, bump/normal
+// padanan tekstur, instancing rumput/genteng/seng, roughness variation + glossy permukaan
+// keras, practical lights, volumetric steam, DOF/bloom/grade engine, fog, weathering.
+
 const glossMat = (op: number) => new THREE.MeshBasicMaterial({color: new THREE.Color(2.2, 2.25, 2.4), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide});
-const GM = {strong: glossMat(0.85), mid: glossMat(0.55), soft: glossMat(0.38)};
+const GM = {strong: glossMat(0.8), mid: glossMat(0.5), soft: glossMat(0.34)};
 const Streak: React.FC<{p: [number, number, number]; s: [number, number]; r?: [number, number, number]; m?: THREE.Material}> = ({p, s, r = [0, 0, 0], m = GM.strong}) =>
   <mesh position={p} rotation={r} scale={[s[0], s[1], 1]} material={m} renderOrder={9}><planeGeometry args={[1, 1]} /></mesh>;
-const Gloss: React.FC<{t: number; strike: number; wet: boolean}> = ({t, strike, wet}) => {
-  const hit = t >= strike && t < strike + 1.2 ? 1 : 0;
-  return (<>
-    {/* atap seng: sapuan kilap diagonal lebar di bidang atap */}
-    <Streak p={[-1.6, 3.02, -0.55]} s={[3.4, 0.34]} r={[-Math.PI / 2 + 0.11, 0, 0.18]} m={GM.mid} />
-    <Streak p={[1.7, 2.86, 0.75]} s={[3.0, 0.26]} r={[-Math.PI / 2 + 0.11, 0, 0.18]} m={GM.strong} />
-    <Streak p={[0.2, 2.68, 1.75]} s={[4.2, 0.14]} r={[-Math.PI / 2 + 0.11, 0, 0.1]} m={GM.soft} />
-    {/* toples kerupuk kaca di etalase */}
-    {[-2.08, -1.78].map((x, i) => <Streak key={'jar' + i} p={[x, 1.17, -0.44]} s={[0.035, 0.3]} r={[0, 0, 0.12]} m={GM.strong} />)}
-    {/* gerobak gorengan + tabung LPG hijau + kompor */}
-    <Streak p={[2.05, 0.55, 1.16]} s={[0.09, 0.62]} r={[0, 0, 0.35]} m={GM.mid} />
-    <Streak p={[2.72, 0.72, 1.16]} s={[0.05, 0.4]} r={[0, 0, 0.35]} m={GM.strong} />
-    <Streak p={[1.35, 0.3, 1.42]} s={[0.045, 0.42]} r={[0, 0, 0.1]} m={GM.strong} />
-    {/* motor: kilap bodi */}
-    <Streak p={[-3.62, 0.62, 3.08]} s={[0.5, 0.07]} r={[0, 0.15, -0.25]} m={GM.mid} />
-    {/* jalan basah sesudah hujan: pantulan memanjang */}
-    {wet && <>
-      <Streak p={[-1.4, 0.025, 4.6]} s={[2.6, 0.5]} r={[-Math.PI / 2, 0, 0.25]} m={GM.mid} />
-      <Streak p={[1.8, 0.025, 5.6]} s={[3.2, 0.65]} r={[-Math.PI / 2, 0, -0.15]} m={GM.soft} />
-      <Streak p={[0.2, 0.025, 3.8]} s={[1.8, 0.34]} r={[-Math.PI / 2, 0, 0.4]} m={GM.strong} />
-    </>}
-  </>);
+const std = (color: string, rough: number, metal = 0, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
+  new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra});
+const MAT = {
+  zincGloss: std('#b9c6d2', 0.14, 0.85), zincRust: std('#9a7a5e', 0.55, 0.4),
+  puddle: std('#2c4a66', 0.03, 0.9, {transparent: true, opacity: 0.85}),
+  steam: new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: 0.17, depthWrite: false}),
+  bulb: new THREE.MeshBasicMaterial({color: new THREE.Color(3.4, 2.2, 0.95), toneMapped: false}),
+  leafGlow: std('#57b84a', 0.6, 0, {emissive: '#2e7a22', emissiveIntensity: 0.5, side: THREE.DoubleSide}),
+  moss: std('#4a7a34', 1), stone: std('#8d8578', 0.95),
 };
-
-
-// v5 Baginda Raja: background 3D detail berlapis, jangan terlihat kosong (aset kampung kit sendiri, three.js)
-const Detail: React.FC<{t: number}> = ({t}) => {
-  const m = KM();
-  const house = (x: number, z: number, wall: THREE.Material, s = 1) => (
-    <group position={[x, 0, z]} scale={[s, s, s]}>
-      <M m={wall} p={[0, 1.35, 0]} s={[3.4, 2.7, 2.6]} />
-      <M m={m.tile} p={[0, 3.05, -0.75]} s={[3.9, 0.09, 1.9]} r={[-0.52, 0, 0]} />
-      <M m={m.tile} p={[0, 3.05, 0.75]} s={[3.9, 0.09, 1.9]} r={[0.52, 0, 0]} />
-      <M m={m.door} p={[-0.8, 0.95, 1.33]} s={[0.8, 1.9, 0.07]} />
-      <M m={m.frame} p={[0.75, 1.55, 1.33]} s={[1.05, 0.85, 0.06]} /><M m={m.win} p={[0.75, 1.55, 1.37]} s={[0.9, 0.7, 0.05]} />
-      <M m={m.fence} p={[0, 0.42, 1.75]} s={[3.4, 0.06, 0.05]} />
-      {Array.from({length: 9}, (_, j) => <M key={j} m={m.fence} p={[-1.55 + j * 0.39, 0.4, 1.75]} s={[0.07, 0.8, 0.05]} sh={false} />)}
-    </group>);
-  const banana = (x: number, z: number, s = 1) => (
-    <group position={[x, 0, z]} scale={[s, s, s]}>
-      <M g={G.cyl} m={m.trunk} p={[0, 1.15, 0]} s={[0.14, 2.3, 0.14]} />
-      {Array.from({length: 7}, (_, j) => <mesh key={j} geometry={G.plane} material={m.leaf} position={[0, 2.35, 0]} rotation={[0.85 + 0.06 * Math.sin(t * 1.2 + j), j / 7 * Math.PI * 2, 0]} scale={[0.62, 1.85, 1]} castShadow />)}
-      <M g={G.sph} m={m.box1} p={[0.22, 1.85, 0.15]} s={[0.16, 0.28, 0.16]} />
-    </group>);
-  return <Ink><group>
-    {/* background jauh: bukit + awan 3D + rumah kampung lain */}
-    {[-16, -6, 5, 15].map((x, i) => <M key={'hill' + i} g={G.sph} m={i % 2 ? m.hill : m.hillFar} p={[x, -2.6, -24 - i * 2]} s={[11, 6.5, 5]} sh={false} />)}
-    {[[-9, 8.6, -16], [-2, 9.6, -18], [6, 8.8, -16], [12, 10, -19]].map(([x, y, z], i) => (
-      <group key={'cloud' + i} position={[x + Math.sin(t * 0.12 + i) * 0.5, y, z]}>
-        <M g={G.sph} m={m.frame} p={[0, 0, 0]} s={[2.6, 0.85, 1.1]} sh={false} />
-        <M g={G.sph} m={m.frame} p={[1.5, 0.3, 0]} s={[1.7, 0.75, 1]} sh={false} />
-        <M g={G.sph} m={m.frame} p={[-1.6, 0.2, 0]} s={[1.5, 0.65, 1]} sh={false} />
-      </group>))}
-    {house(-6.4, -2.6, m.wallMint)} {house(6.6, -2.8, m.wallYel, 0.94)} {house(-11, -5, m.wallPink, 1.05)} {house(11.4, -5.4, m.wallBlue, 1.02)}
-    {/* midground: pohon pisang/kelapa, tiang listrik + kabel, jemuran, tumpukan kayu, ember */}
-    {banana(-4.55, 0.6, 1.05)} {banana(4.7, -0.4, 0.95)} {banana(-8.6, 2.2, 1.15)}
-    <group position={[8.4, 0, -3]}><Tb a={[0, 0, 0]} b={[0.7, 7.6, 0.2]} r={0.17} m={m.trunk} />
-      {Array.from({length: 7}, (_, j) => <mesh key={j} geometry={G.plane} material={m.leaf} position={[0.7, 7.6, 0.2]} rotation={[1.1, j / 7 * Math.PI * 2, 0]} scale={[0.65, 2.6, 1]} />)}</group>
-    {[[-5.6, 2.75], [5.9, 2.75]].map(([x, z], i) => <group key={'pole' + i}>
-      <M g={G.cyl8} m={m.pole} p={[x, 3.4, z]} s={[0.1, 6.8, 0.1]} /><M m={m.pole} p={[x, 6.35, z]} s={[1.35, 0.09, 0.09]} />
-      <M g={G.cyl} m={m.frame} p={[x - 0.45, 6.18, z]} s={[0.07, 0.18, 0.07]} /><M g={G.cyl} m={m.frame} p={[x + 0.45, 6.18, z]} s={[0.07, 0.18, 0.07]} />
-    </group>)}
-    <Tb a={[-5.6, 6.3, 2.75]} b={[0, 5.75, 2.55]} r={0.016} m={m.cable} /><Tb a={[0, 5.75, 2.55]} b={[5.9, 6.3, 2.75]} r={0.016} m={m.cable} />
-    <Tb a={[-5.6, 6.05, 2.85]} b={[5.9, 6.05, 2.85]} r={0.013} m={m.cable} />
-    {/* jemuran samping warung */}
-    <Tb a={[-4.7, 2.05, 1.9]} b={[-3.75, 2.05, 1.9]} r={0.012} m={m.cable} />
-    {[m.box3, m.frame, m.box2, m.box1].map((mm, i) => <M key={'jemur' + i} m={mm} p={[-4.55 + i * 0.24, 1.78, 1.9]} s={[0.2, 0.52, 0.03]} r={[0, 0.12 * Math.sin(t * 1.6 + i), 0]} />)}
-    {/* prop kecil: tumpukan kayu, ember, pot tanaman, papan */}
-    {[0, 1, 2, 3].map((i) => <M key={'kayu' + i} g={G.cyl} m={m.post} p={[3.95, 0.13 + (i > 1 ? 0.2 : 0), 1.55 + (i % 2) * 0.22]} s={[0.09, 0.95, 0.09]} r={[0, 0, Math.PI / 2]} />)}
-    <M g={G.cyl} m={m.box2} p={[-3.35, 0.2, 2.25]} s={[0.21, 0.4, 0.21]} />
-    <M g={G.cyl} m={m.box3} p={[3.35, 0.17, 2.35]} s={[0.19, 0.34, 0.19]} />
-    <M g={G.sph} m={m.leaf} p={[3.35, 0.52, 2.35]} s={[0.34, 0.3, 0.34]} />
-    <M m={m.plankD} p={[-3.85, 0.75, 2.55]} s={[0.62, 0.85, 0.05]} r={[0, 0.35, 0]} />
-    {/* foreground: pagar bambu rendah sisi frame, tanaman, batu + marka jalan (tengah tetap bersih buat karakter/caption) */}
-    {[-4.6, -4.15, -3.7, 3.7, 4.15, 4.6].map((x, i) => <M key={'pagar' + i} g={G.cyl8} m={m.bench} p={[x, 0.42, 3.05]} s={[0.045, 0.84, 0.045]} />)}
-    <M m={m.bench} p={[-4.15, 0.68, 3.05]} s={[1.15, 0.06, 0.06]} /><M m={m.bench} p={[4.15, 0.68, 3.05]} s={[1.15, 0.06, 0.06]} />
-    {[[-3.1, 3.7], [3.25, 3.9], [-4.3, 4.6], [4.45, 4.8]].map(([x, z], i) => <group key={'tanaman' + i} position={[x, 0, z]}>
-      <M g={G.sph} m={m.leaf} p={[0, 0.3, 0]} s={[0.42, 0.34, 0.42]} />
-      <M g={G.sph} m={m.box3} p={[0.22, 0.48, 0.18]} s={[0.07, 0.07, 0.07]} /><M g={G.sph} m={m.box1} p={[-0.2, 0.52, 0.15]} s={[0.06, 0.06, 0.06]} />
-    </group>)}
-    {[[-2.2, 4.4], [0.4, 5.1], [2.6, 4.5], [-0.9, 6.3], [1.7, 6.8]].map(([x, z], i) =>
-      <M key={'marka' + i} m={m.frame} p={[x, 0.03, z]} s={[1.15, 0.025, 0.17]} r={[0, 0.12 * (i % 2 ? 1 : -1), 0]} sh={false} />)}
-    {[[-3.6, 5.4], [3.8, 5.9], [-1.8, 7.2]].map(([x, z], i) =>
-      <M key={'batu' + i} g={G.sph} m={m.curb} p={[x, 0.09, z]} s={[0.3, 0.16, 0.24]} />)}
-  </group></Ink>;
+// rumput instancing scattering deterministik di tepi diorama outdoor
+const Grass: React.FC<{seed: number; y?: number}> = ({seed, y = 0}) => {
+  const items = React.useMemo(() => {
+    let s = seed >>> 0; const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    return Array.from({length: 130}, (_, i) => {
+      const side = r() < 0.5 ? -1 : 1, x = side * (1.7 + r() * 2.6), z = -2.2 + r() * 4.4, sc = 0.7 + r() * 1.1;
+      return {p: [x, y + 0.13 * sc, z] as [number, number, number], r: [(r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5] as [number, number, number], s: sc, c: ['#4d9a3e', '#5fae46', '#3e8434', '#74bd4e'][i % 4]};
+    });
+  }, [seed, y]);
+  const ref = React.useCallback((mesh: THREE.InstancedMesh | null) => {
+    if (!mesh) return;
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+    items.forEach((it, i) => { e.set(...it.r); q.setFromEuler(e);
+      m4.compose(new THREE.Vector3(...it.p), q, new THREE.Vector3(it.s, it.s * 1.2, it.s));
+      mesh.setMatrixAt(i, m4); mesh.setColorAt(i, col.set(it.c)); });
+    mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [items]);
+  return <instancedMesh ref={ref} args={[new THREE.ConeGeometry(0.035, 0.34, 5), std('#ffffff', 0.85), items.length]} frustumCulled={false} receiveShadow />;
 };
-
-// Sandal jepit fisik: sol glossy + tali jepit; tulisan sol via canvas texture terbaca close-up
-const soleTex=(text?:string)=>{
- const c=document.createElement('canvas'); c.width=256;c.height=512; const g=c.getContext('2d')!;
- g.fillStyle='#e8442e'; g.beginPath(); g.ellipse(128,256,105,240,0,0,Math.PI*2); g.fill();
- g.strokeStyle='#7a1608'; g.lineWidth=14; g.stroke();
- g.fillStyle='#ffd23e'; for(let y=70;y<470;y+=42){g.beginPath();g.arc(128,y,13,0,Math.PI*2);g.fill();}
- if(text){g.fillStyle='#fff8e6';g.fillRect(28,105,200,310);g.strokeStyle='#111';g.lineWidth=6;g.strokeRect(28,105,200,310);g.fillStyle='#111';g.font='bold 34px sans-serif';g.textAlign='center';
-  text.split('\n').forEach((ln,i)=>g.fillText(ln,128,178+i*56));}
- const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; return tx;
-};
-const Sandal:React.FC<{p:[number,number,number];r?:[number,number,number];s?:number;text?:string;col?:string}>=({p,r=[0,0,0],s=1,text,col})=>{
- const mat=React.useMemo(()=>new THREE.MeshStandardMaterial({map:soleTex(text),roughness:0.18,metalness:0.05,transparent:true}),[text]);
- const strap=React.useMemo(()=>new THREE.MeshStandardMaterial({color:col||'#ffd23e',roughness:0.25}),[col]);
- return <group position={p} rotation={r} scale={[s,s,s]}>
-  <mesh material={mat} castShadow><planeGeometry args={[0.24,0.48]}/></mesh>
-  <mesh position={[0,0.1,0.035]} rotation={[0.5,0,0.55]} material={strap}><torusGeometry args={[0.075,0.018,8,20,Math.PI]}/></mesh>
-  <mesh position={[0,0.1,0.035]} rotation={[0.5,0,-0.55]} material={strap}><torusGeometry args={[0.075,0.018,8,20,Math.PI]}/></mesh>
-  <mesh position={[0,0.16,0.04]} material={strap}><sphereGeometry args={[0.028,12,10]}/></mesh>
- </group>;
-};
-// v2: set piece beda tiap lokasi dialog (scenes.ts) — elemen kampung Indonesia, glossy permukaan keras
-const SceneSets: React.FC<{li: number; t: number}> = ({li, t}) => {
-  const m = KM(); const si = Math.min(9, Math.floor(li / 2));
-  const pot = (x: number, z: number, s = 1) => <group key={'pot' + x + z} position={[x, 0, z]} scale={[s, s, s]}>
+const Clouds: React.FC<{t: number; y?: number}> = ({t, y = 5.6}) => { const m = KM(); return <Ink><group>
+  {[[-3.4, y, -7], [0.4, y + 0.7, -8], [3.8, y - 0.2, -7]].map(([x, cy, z], i) => (
+    <group key={i} position={[x + Math.sin(t * 0.12 + i) * 0.4, cy, z]}>
+      <M g={G.sph} m={m.frame} s={[1.9, 0.62, 0.9]} sh={false} />
+      <M g={G.sph} m={m.frame} p={[1.1, 0.22, 0]} s={[1.2, 0.55, 0.8]} sh={false} />
+      <M g={G.sph} m={m.frame} p={[-1.15, 0.15, 0]} s={[1.05, 0.48, 0.8]} sh={false} />
+    </group>))}
+</group></Ink>; };
+const Hills: React.FC = () => { const m = KM(); return <Ink><group>
+  {[[-6, -11], [0, -13], [6, -11]].map(([x, z], i) =>
+    <M key={i} g={G.sph} m={i % 2 ? m.hill : m.hillFar} p={[x, -2.4, z]} s={[6.5, 4.2, 3]} sh={false} />)}
+</group></Ink>; };
+const Pot: React.FC<{x: number; z: number; s?: number; y?: number}> = ({x, z, s = 1, y = 0}) => { const m = KM(); return (
+  <group position={[x, y, z]} scale={[s, s, s]}>
     <M g={G.cyl} m={m.box3} p={[0, 0.18, 0]} s={[0.2, 0.36, 0.2]} />
     <M g={G.sph} m={m.leaf} p={[0, 0.52, 0]} s={[0.34, 0.3, 0.34]} />
-    <M g={G.sph} m={m.box1} p={[0.2, 0.66, 0.14]} s={[0.07, 0.07, 0.07]} />
-    <M g={G.sph} m={m.jarLid} p={[-0.18, 0.7, 0.12]} s={[0.06, 0.06, 0.06]} /></group>;
-  const kursi = (x: number, z: number, mm: any, ry = 0) => <group key={'kursi' + x} position={[x, 0, z]} rotation={[0, ry, 0]}>
-    <M m={mm} p={[0, 0.45, 0]} s={[0.44, 0.05, 0.42]} /><M m={mm} p={[0, 0.78, -0.2]} s={[0.44, 0.62, 0.05]} />
-    {[[-0.18, -0.16], [0.18, -0.16], [-0.18, 0.16], [0.18, 0.16]].map(([lx, lz], j) =>
-      <M key={j} m={mm} p={[lx, 0.22, lz]} s={[0.05, 0.45, 0.05]} />)}</group>;
-  return <Ink><group>
-    {si === 1 && <>{/* dalam warung: lampu gantung, toples besar, rak kanan, kipas dinding */}
-      <Tb a={[-0.75, 2.55, 0.1]} b={[-0.75, 2.15, 0.1]} r={0.012} m={m.cable} />
-      <M g={G.cone} m={m.box3} p={[-0.75, 2.08, 0.1]} s={[0.2, 0.16, 0.2]} />
-      <M g={G.sph} m={m.frame} p={[-0.75, 1.98, 0.1]} s={[0.07, 0.09, 0.07]} sh={false} />
-      <pointLight position={[-0.75, 1.95, 0.35]} intensity={7} distance={5} decay={1.8} color="#ffc37a" />
-      {[1.55, 1.95].map((x, i) => <group key={'tj' + i} position={[x, 0.99, -0.45]}>
-        <M g={G.cyl} m={m.glass} p={[0, 0.22, 0]} s={[0.15, 0.44, 0.15]} sh={false} />
-        <M g={G.cyl} m={m.kerupuk} p={[0, 0.16, 0]} s={[0.14, 0.32, 0.14]} sh={false} />
-        <M g={G.cyl} m={m.jarLid} p={[0, 0.46, 0]} s={[0.16, 0.05, 0.16]} /></group>)}
-      <M m={m.shelf} p={[2.35, 1.35, -2.0]} s={[1.7, 0.05, 0.32]} />
-      {[0, 1, 2, 3, 4].map((i) => <M key={'rk' + i} m={[m.box2, m.box1, m.box4, m.box3, m.box2][i]} p={[1.75 + i * 0.32, 1.52, -2.0]} s={[0.26, 0.3, 0.24]} />)}
-      <group position={[3.35, 2.05, -1.2]} rotation={[0, -0.5, 0]}>
-        <M g={G.cyl32} m={m.frame} s={[0.34, 0.05, 0.34]} r={[Math.PI / 2, 0, 0]} sh={false} />
-        {[0, 1, 2].map((i) => <M key={'fan' + i} m={m.box2} p={[0, 0, 0.04]} s={[0.13, 0.3, 0.02]} r={[0, 0, i * 2.1 + t * 7]} sh={false} />)}
-      </group>
-    </>}
-    {si === 2 && <>{/* gang samping: dinding papan, jemuran besar, ember, pot, kardus */}
-      <M m={m.plankD} p={[-4.95, 1.35, 1.05]} s={[3.6, 2.7, 0.14]} />
-      <M m={m.zinc} p={[-4.95, 2.82, 1.3]} s={[3.9, 0.06, 1.1]} r={[0.22, 0, 0]} />
-      <Tb a={[-6.5, 2.25, 1.5]} b={[-3.4, 2.25, 1.5]} r={0.014} m={m.cable} />
-      {[m.box3, m.frame, m.box2, m.box1, m.wallPink, m.box4].map((mm, i) =>
-        <M key={'jm' + i} m={mm} p={[-6.2 + i * 0.52, 1.86, 1.5]} s={[0.44, 0.74, 0.03]} r={[0, 0.14 * Math.sin(t * 1.7 + i), 0]} />)}
-      <M g={G.cyl} m={m.box2} p={[-6.35, 0.24, 2.5]} s={[0.26, 0.48, 0.26]} />
-      <M g={G.cyl} m={m.glass} p={[-6.35, 0.47, 2.5]} s={[0.24, 0.03, 0.24]} sh={false} />
-      {pot(-3.55, 2.65, 1.1)} {pot(-6.55, 1.75, 0.9)}
-      <M m={m.box4} p={[-3.7, 0.26, 1.6]} s={[0.55, 0.52, 0.5]} r={[0, 0.3, 0]} />
-      <M m={m.box1} p={[-3.72, 0.72, 1.62]} s={[0.46, 0.4, 0.44]} r={[0, -0.15, 0]} />
-    </>}
-    {si === 3 && <>{/* halaman pohon pisang: pisang besar, sumur timba, pagar bambu, pot */}
-      <group position={[4.95, 0, 0.35]}>
-        <M g={G.cyl} m={m.trunk} p={[0, 1.35, 0]} s={[0.17, 2.7, 0.17]} />
-        {Array.from({length: 8}, (_, j) => <mesh key={j} geometry={G.plane} material={m.leaf} position={[0, 2.75, 0]}
-          rotation={[0.85 + 0.06 * Math.sin(t * 1.3 + j), j / 8 * Math.PI * 2, 0]} scale={[0.62, 1.9, 1]} castShadow />)}
-        <M g={G.sph} m={m.box1} p={[0.3, 2.1, 0.2]} s={[0.2, 0.36, 0.2]} />
-        <M g={G.sph} m={m.box1} p={[-0.28, 1.95, 0.15]} s={[0.17, 0.3, 0.17]} />
-      </group>
-      <group position={[6.85, 0, 1.15]}>
-        <M g={G.cyl32} m={m.curb} p={[0, 0.32, 0]} s={[0.52, 0.64, 0.52]} />
-        <M g={G.cyl32} m={m.win} p={[0, 0.6, 0]} s={[0.44, 0.06, 0.44]} sh={false} />
-        <Tb a={[-0.55, 0, 0]} b={[-0.55, 1.5, 0]} r={0.04} m={m.post} /><Tb a={[0.55, 0, 0]} b={[0.55, 1.5, 0]} r={0.04} m={m.post} />
-        <Tb a={[-0.55, 1.5, 0]} b={[0.55, 1.5, 0]} r={0.035} m={m.post} />
-        <Tb a={[0, 1.5, 0]} b={[0, 0.95, 0]} r={0.01} m={m.cable} />
-        <M g={G.cyl} m={m.box3} p={[0, 0.82, 0]} s={[0.16, 0.26, 0.16]} />
-      </group>
-      {[-1, 0, 1, 2, 3, 4, 5, 6].map((i) => <M key={'pg' + i} g={G.cyl8} m={m.bench} p={[3.6 + i * 0.55, 0.42, 0.35]} s={[0.045, 0.84, 0.045]} />)}
-      <M m={m.bench} p={[5.25, 0.68, 0.35]} s={[3.9, 0.06, 0.06]} />
-      {pot(3.85, 2.7, 1.15)} {pot(6.6, 2.75, 1)}
-    </>}
-    {(si === 4 || si === 5) && <>{/* tangga bambu naik atap + bangku + ember */}
-      <Tb a={[2.32, 0, 2.95]} b={[2.78, 2.72, 1.98]} r={0.045} m={m.bench} />
-      <Tb a={[2.92, 0, 2.95]} b={[3.32, 2.72, 1.98]} r={0.045} m={m.bench} />
-      {[0.14, 0.3, 0.46, 0.62, 0.78, 0.94].map((u, i) =>
-        <Tb key={'rung' + i} a={[2.32 + 0.46 * u, 2.72 * u, 2.95 - 0.97 * u]} b={[2.92 + 0.4 * u, 2.72 * u, 2.95 - 0.97 * u]} r={0.032} m={m.post} />)}
-      <M m={m.bench} p={[1.95, 0.5, 2.95]} s={[0.62, 0.07, 0.4]} />
-      {[[-0.24, -0.14], [0.24, -0.14], [-0.24, 0.14], [0.24, 0.14]].map(([lx, lz], j) =>
-        <M key={'bk' + j} m={m.bench} p={[1.95 + lx, 0.25, 2.95 + lz]} s={[0.06, 0.5, 0.06]} />)}
-      <M g={G.cyl} m={m.box3} p={[3.45, 0.22, 2.9]} s={[0.24, 0.44, 0.24]} />
-      <M g={G.cyl} m={m.frame} p={[3.45, 0.43, 2.9]} s={[0.22, 0.03, 0.22]} sh={false} />
-    </>}
-    {si === 6 && <>{/* jalan kampung: tiang listrik dekat + kabel + papan + marka */}
-      <M g={G.cyl8} m={m.pole} p={[-3.35, 3.5, 3.3]} s={[0.11, 7, 0.11]} />
-      <M m={m.pole} p={[-3.35, 6.55, 3.3]} s={[1.5, 0.09, 0.09]} />
-      <M g={G.cyl} m={m.frame} p={[-3.85, 6.36, 3.3]} s={[0.08, 0.2, 0.08]} />
-      <M g={G.cyl} m={m.frame} p={[-2.85, 6.36, 3.3]} s={[0.08, 0.2, 0.08]} />
-      <Tb a={[-3.85, 6.45, 3.3]} b={[0.5, 5.9, 2.9]} r={0.016} m={m.cable} />
-      <Tb a={[-2.85, 6.45, 3.3]} b={[1.5, 6.0, 2.9]} r={0.016} m={m.cable} />
-      <M m={m.box1} p={[-3.35, 2.5, 3.42]} s={[0.72, 0.95, 0.05]} r={[0, 0.18, 0]} />
-      <M m={m.box3} p={[-3.35, 2.78, 3.46]} s={[0.6, 0.2, 0.03]} r={[0, 0.18, 0]} sh={false} />
-      <M m={m.frame} p={[-3.35, 2.38, 3.46]} s={[0.55, 0.42, 0.03]} r={[0, 0.18, 0]} sh={false} />
-      {[[-2.4, 6.9], [-0.6, 7.4], [1.2, 6.9]].map(([x, z], i) =>
-        <M key={'mk' + i} m={m.frame} p={[x, 0.04, z]} s={[1.3, 0.03, 0.2]} r={[0, 0.1, 0]} sh={false} />)}
-      {pot(1.15, 4.6, 1.05)}
-    </>}
-    {si === 7 && <>{/* teras rumah Bu Sri: slab, tiang, atap seng teras, kursi plastik, pot, keset */}
-      <M m={m.curb} p={[6.35, 0.07, -0.35]} s={[3.6, 0.14, 2.1]} />
-      {[4.75, 7.95].map((x, i) => <M key={'tp' + i} g={G.cyl8} m={m.post} p={[x, 1.3, 0.55]} s={[0.07, 2.6, 0.07]} />)}
-      <M m={m.zinc} p={[6.35, 2.68, -0.25]} s={[3.9, 0.06, 2.3]} r={[0.16, 0, 0]} />
-      {kursi(4.95, -0.75, m.box2, 0.25)} {kursi(7.75, -0.7, m.box3, -0.2)}
-      <M m={m.box3} p={[6.35, 0.16, 0.35]} s={[1.1, 0.03, 0.55]} sh={false} />
-      <M m={m.box1} p={[6.35, 0.175, 0.35]} s={[0.9, 0.03, 0.38]} sh={false} />
-      {pot(5.15, 0.55, 1.1)} {pot(7.55, 0.6, 1)}
-      <M m={m.plankD} p={[7.9, 0.55, -1.15]} s={[0.7, 1.1, 0.08]} />
-      {[0, 1, 2].map((i) => <M key={'rak' + i} m={m.shelf} p={[7.9, 0.28 + i * 0.34, -1.02]} s={[0.62, 0.04, 0.22]} />)}
-    </>}
-    {si === 8 && <>{/* samping gerobak: krat botol, galon, kursi bakso, payung */}
-      {[0, 1].map((r) => <group key={'krat' + r} position={[0.55, 0.24 + r * 0.48, 1.55]}>
-        <M m={r ? m.box2 : m.box3} s={[0.58, 0.44, 0.44]} />
-        {[-0.18, 0, 0.18].map((lx, j) => <M key={j} g={G.cyl} m={m.glass} p={[lx, 0.3, 0]} s={[0.055, 0.2, 0.055]} sh={false} />)}
-      </group>)}
-      <group position={[3.65, 0, 1.7]}>
-        <M g={G.cyl} m={m.glass} p={[0, 0.32, 0]} s={[0.19, 0.55, 0.19]} sh={false} />
-        <M g={G.cyl} m={m.box2} p={[0, 0.64, 0]} s={[0.07, 0.12, 0.07]} />
-      </group>
-      {kursi(0.75, 2.75, m.box3, 0.4)} {kursi(3.55, 2.8, m.box2, -0.35)}
-      <Tb a={[3.9, 0, 1.15]} b={[3.9, 2.35, 1.15]} r={0.03} m={m.post} />
-      <M g={G.cone} m={m.box1} p={[3.9, 2.42, 1.15]} s={[1.05, 0.42, 1.05]} />
-    </>}
-    {si === 9 && <>{/* pos ronda: tiang, atap genteng, bangku panjang, papan, kentongan, lampu */}
-      <group position={[-6.45, 0, 0.95]}>
-        {[[-1.25, -0.85], [1.25, -0.85], [-1.25, 0.85], [1.25, 0.85]].map(([lx, lz], i) =>
-          <M key={'pp' + i} g={G.cyl8} m={m.post} p={[lx, 1.25, lz]} s={[0.08, 2.5, 0.08]} />)}
-        <M m={m.tile} p={[0, 2.78, -0.62]} s={[3.3, 0.08, 1.55]} r={[-0.42, 0, 0]} />
-        <M m={m.tile} p={[0, 2.78, 0.62]} s={[3.3, 0.08, 1.55]} r={[0.42, 0, 0]} />
-        <M m={m.bench} p={[0, 0.52, 0.55]} s={[2.5, 0.07, 0.45]} />
-        <M m={m.bench} p={[0, 0.52, -0.55]} s={[2.5, 0.07, 0.45]} />
-        <M m={m.plankD} p={[0, 0.3, 0]} s={[2.6, 0.08, 1.7]} />
-        <M m={m.box4} p={[-0.75, 1.75, -0.88]} s={[1.15, 0.85, 0.05]} />
-        <M m={m.box3} p={[-0.75, 2.02, -0.84]} s={[1.0, 0.2, 0.03]} sh={false} />
-        {[0, 1, 2].map((i) => <M key={'jd' + i} m={m.win} p={[-0.75, 1.72 - i * 0.22, -0.84]} s={[0.85, 0.07, 0.03]} sh={false} />)}
-        <Tb a={[0.95, 2.45, 0.8]} b={[0.95, 2.0, 0.8]} r={0.012} m={m.cable} />
-        <M g={G.cyl} m={m.post} p={[0.95, 1.72, 0.8]} s={[0.11, 0.55, 0.11]} />
-        <M g={G.sph} m={m.frame} p={[0, 2.32, 0]} s={[0.08, 0.1, 0.08]} sh={false} />
-        <pointLight position={[0, 2.25, 0.3]} intensity={6} distance={5} decay={1.8} color="#ffc37a" />
-      </group>
-      {pot(-4.55, 2.5, 1.05)} {pot(-8.35, 2.45, 0.95)}
-    </>}
-  </group></Ink>;
+    <M g={G.sph} m={m.box1} p={[0.2, 0.66, 0.14]} s={[0.07, 0.07, 0.07]} sh={false} />
+    <M g={G.sph} m={m.jarLid} p={[-0.18, 0.7, 0.12]} s={[0.06, 0.06, 0.06]} sh={false} />
+  </group>); };
+const Banana: React.FC<{x: number; z: number; s?: number; t: number; ry?: number}> = ({x, z, s = 1, t, ry = 0}) => { const m = KM(); return (
+  <group position={[x, 0, z]} scale={[s, s, s]} rotation={[0, ry, 0]}>
+    <M g={G.cyl} m={m.trunk} p={[0, 1.3, 0]} s={[0.16, 2.6, 0.16]} />
+    {Array.from({length: 8}, (_, j) => <mesh key={j} geometry={G.plane} material={m.leaf} position={[0, 2.65, 0]}
+      rotation={[0.85 + 0.06 * Math.sin(t * 1.3 + j), j / 8 * Math.PI * 2, 0]} scale={[0.6, 1.85, 1]} castShadow />)}
+    <M g={G.sph} m={m.box1} p={[0.28, 2.05, 0.18]} s={[0.18, 0.34, 0.18]} />
+  </group>); };
+const Steam: React.FC<{x: number; y: number; z: number; t: number; n?: number}> = ({x, y, z, t, n = 6}) => <>
+  {Array.from({length: n}, (_, i) => { const u = (t * 0.22 + i / n) % 1; return (
+    <mesh key={i} geometry={G.sph} material={MAT.steam}
+      position={[x + Math.sin(t * 1.4 + i * 2.1) * 0.09 * u, y + u * 0.85, z]} scale={[0.14 + u * 0.3, 0.11 + u * 0.22, 0.14 + u * 0.3]} />); })}
+</>;
+// rusuk seng bergelombang satu-satu (procedural geometry + weathering karat) di bidang miring
+const ZincRidges: React.FC<{cx: number; cy: number; cz: number; w: number; len: number; ang: number}> = ({cx, cy, cz, w, len, ang}) => <>
+  {Array.from({length: Math.floor(w / 0.17)}, (_, i) => (
+    <mesh key={i} position={[cx - w / 2 + 0.09 + i * 0.17, cy, cz]} rotation={[ang, 0, 0]}
+      material={i % 7 === 3 ? MAT.zincRust : MAT.zincGloss} castShadow receiveShadow>
+      <boxGeometry args={[0.055, 0.045, len]} /></mesh>))}
+</>;
+
+// Sandal jepit fisik: sol glossy + tali jepit; tulisan sol canvas texture terbaca close-up
+const soleTex = (text?: string) => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d')!;
+  g.fillStyle = '#e8442e'; g.beginPath(); g.ellipse(128, 256, 105, 240, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#7a1608'; g.lineWidth = 14; g.stroke();
+  g.fillStyle = '#ffd23e'; for (let y = 70; y < 470; y += 42) { g.beginPath(); g.arc(128, y, 13, 0, Math.PI * 2); g.fill(); }
+  if (text) { g.fillStyle = '#fff8e6'; g.fillRect(28, 105, 200, 310); g.strokeStyle = '#111'; g.lineWidth = 6; g.strokeRect(28, 105, 200, 310);
+    g.fillStyle = '#111'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center';
+    text.split('\n').forEach((ln, i) => g.fillText(ln, 128, 178 + i * 56)); }
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
 };
+const Sandal: React.FC<{p: [number, number, number]; r?: [number, number, number]; s?: number; text?: string; col?: string}> = ({p, r = [0, 0, 0], s = 1, text, col}) => {
+  const mat = React.useMemo(() => new THREE.MeshStandardMaterial({map: soleTex(text), roughness: 0.18, metalness: 0.05, transparent: true}), [text]);
+  const strap = React.useMemo(() => new THREE.MeshStandardMaterial({color: col || '#ffd23e', roughness: 0.25}), [col]);
+  return <group position={p} rotation={r} scale={[s, s, s]}>
+    <mesh material={mat} castShadow><planeGeometry args={[0.24, 0.48]} /></mesh>
+    <mesh position={[0, 0.1, 0.035]} rotation={[0.5, 0, 0.55]} material={strap}><torusGeometry args={[0.075, 0.018, 8, 20, Math.PI]} /></mesh>
+    <mesh position={[0, 0.1, 0.035]} rotation={[0.5, 0, -0.55]} material={strap}><torusGeometry args={[0.075, 0.018, 8, 20, Math.PI]} /></mesh>
+    <mesh position={[0, 0.16, 0.04]} material={strap}><sphereGeometry args={[0.028, 12, 10]} /></mesh>
+  </group>;
+};
+
+// ---- DIORAMA 0: atap seng miring raksasa memenuhi frame atas, tokoh di bawah talang ----
+const Diorama0: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <Hills /><Clouds t={t} />
+  <M m={m.yard} p={[0, -0.06, 0.6]} s={[13, 0.12, 9]} />
+  <M m={m.road} p={[0, 0.01, 3.4]} s={[13, 0.04, 3.2]} />
+  {/* dinding warung rendah di belakang tokoh, papan vertikal */}
+  <M m={m.plank} p={[0, 1.05, -1.55]} s={[7.6, 2.1, 0.18]} />
+  <M m={m.fascia} p={[-1.9, 1.78, -1.42]} s={[2.7, 0.5, 0.06]} />
+  <M m={m.win} p={[2.15, 1.25, -1.43]} s={[1.15, 0.95, 0.06]} /><M m={m.frame} p={[2.15, 1.25, -1.4]} s={[1.3, 0.09, 0.05]} sh={false} />
+  {/* BIDANG SENG MIRING BESAR dari bubungan tinggi ke talang di atas kepala tokoh */}
+  <group position={[0, 3.05, -0.55]} rotation={[0.42, 0, 0]}>
+    <M m={m.zinc} s={[8.6, 0.07, 3.6]} />
+  </group>
+  <ZincRidges cx={0} cy={3.12} cz={-0.55} w={8.6} len={3.6} ang={0.42} />
+  <M g={G.cyl} m={m.post} p={[0, 3.82, -2.15]} s={[0.09, 8.6, 0.09]} r={[0, 0, Math.PI / 2]} />
+  {/* talang glossy foreground atas + pipa turun kanan */}
+  <M g={G.cyl} m={MAT.zincGloss as any} p={[0, 2.34, 1.08]} s={[0.09, 8.6, 0.09]} r={[0, 0, Math.PI / 2]} />
+  <Tb a={[3.35, 2.34, 1.08]} b={[3.35, 0.25, 1.08]} r={0.055} m={MAT.zincGloss as any} />
+  <Streak p={[-1.2, 3.28, -0.15]} s={[3.6, 0.3]} r={[-Math.PI / 2 + 0.42, 0, 0.15]} m={GM.mid} />
+  <Streak p={[1.9, 2.86, 0.62]} s={[2.6, 0.2]} r={[-Math.PI / 2 + 0.42, 0, 0.15]} m={GM.strong} />
+  {/* sepasang sandal REBAH di seng, besar dan kelihatan */}
+  <Sandal p={[0.32, 2.68, 0.42]} r={[-Math.PI / 2 + 0.42, 0, 0.18]} s={1.85} />
+  <Sandal p={[0.88, 2.72, 0.34]} r={[-Math.PI / 2 + 0.42, 0, -0.14]} s={1.85} />
+  {/* tiang penyangga talang dua sisi frame */}
+  {[-3.3, 3.3].map((x, i) => <M key={i} m={m.post} p={[x, 1.17, 1.08]} s={[0.14, 2.34, 0.14]} />)}
+  {/* foreground: pot + ember + batu tepi jalan */}
+  {Pot({x: -2.5, z: 1.7, s: 1.25})} {Pot({x: 2.65, z: 1.85, s: 1.1})}
+  <M g={G.cyl} m={m.box2} p={[-3.15, 0.24, 1.15]} s={[0.26, 0.48, 0.26]} />
+  <Grass seed={101} />
+</group></Ink>; };
+
+// ---- DIORAMA 1: interior lorong rak — rak dua sisi konvergen ke pintu terang jauh ----
+const Diorama1: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <M m={m.counterTop} p={[0, -0.05, -1.6]} s={[7.4, 0.1, 9.5]} />
+  {/* dinding + langit-langit lorong */}
+  <M m={m.plankD} p={[-2.55, 1.6, -1.6]} s={[0.16, 3.2, 9.5]} />
+  <M m={m.plankD} p={[2.55, 1.6, -1.6]} s={[0.16, 3.2, 9.5]} />
+  <M m={m.plank} p={[0, 3.22, -1.6]} s={[5.3, 0.14, 9.5]} />
+  {[0.9, -1.1, -3.1].map((z, i) => <M key={'beam' + i} m={m.post} p={[0, 3.02, z]} s={[5.2, 0.16, 0.16]} />)}
+  {/* pintu terang di ujung lorong (background) */}
+  <M m={m.skyH} p={[0, 1.45, -6.25]} s={[1.7, 2.9, 0.08]} sh={false} />
+  <M m={m.post} p={[-0.92, 1.45, -6.2]} s={[0.14, 2.9, 0.1]} /><M m={m.post} p={[0.92, 1.45, -6.2]} s={[0.14, 2.9, 0.1]} />
+  {/* rak bertingkat dua sisi penuh kotak/toples, makin jauh makin kecil perspektif */}
+  {[-1, 1].map((side) => <group key={'rack' + side}>
+    {[0.45, 1.15, 1.85, 2.5].map((y, lvl) => <group key={'lvl' + lvl}>
+      <M m={m.shelf} p={[side * 2.08, y, -1.7]} s={[0.78, 0.05, 7.6]} />
+      {Array.from({length: 9}, (_, i) => <M key={i} m={[m.box1, m.box2, m.box3, m.box4][(i + lvl) % 4]}
+        p={[side * 2.08, y + 0.2, 1.55 - i * 0.82]} s={[0.58, 0.36, 0.62]} />)}
+    </group>)}
+    {[1.9, -0.6, -3.1, -5.2].map((z, i) => <M key={'up' + i} m={m.post} p={[side * 1.72, 1.45, z]} s={[0.09, 2.9, 0.09]} />)}
+  </group>)}
+  {/* toples kerupuk kaca glossy di rak depan */}
+  {[-1.95, 1.95].map((x, i) => <group key={'jar' + i} position={[x, 1.18, 1.35]}>
+    <M g={G.cyl} m={m.glass} p={[0, 0.26, 0]} s={[0.2, 0.52, 0.2]} sh={false} />
+    <M g={G.cyl} m={m.kerupuk} p={[0, 0.19, 0]} s={[0.19, 0.38, 0.19]} sh={false} />
+    <M g={G.cyl} m={m.jarLid} p={[0, 0.55, 0]} s={[0.21, 0.06, 0.21]} />
+    <Streak p={[-0.08, 0.3, 0.2]} s={[0.04, 0.4]} r={[0, 0, 0.12]} m={GM.strong} />
+  </group>)}
+  {/* renteng sachet gantung melintang lorong */}
+  {[0.55, -1.7].map((z, r) => <group key={'sac' + r}>
+    <Tb a={[-1.7, 2.72, z]} b={[1.7, 2.72, z]} r={0.014} m={m.post} />
+    {Array.from({length: 7}, (_, i) => <M key={i} m={[m.box3, m.box1, m.box2][i % 3]}
+      p={[-1.35 + i * 0.45, 2.42, z]} s={[0.3, 0.56, 0.03]} r={[0, 0.1 * Math.sin(t * 1.5 + i + r), 0]} sh={false} />)}
+  </group>)}
+  {/* lampu gantung berderet ke dalam + practical light hangat */}
+  {[1.3, -0.9, -3.1].map((z, i) => <group key={'lamp' + i}>
+    <Tb a={[0, 3.15, z]} b={[0, 2.78, z]} r={0.01} m={m.cable} />
+    <M g={G.cone} m={m.box3} p={[0, 2.7, z]} s={[0.24, 0.18, 0.24]} />
+    <mesh position={[0, 2.58, z]}><sphereGeometry args={[0.075, 12, 10]} /><primitive object={MAT.bulb} attach="material" /></mesh>
+  </group>)}
+  <pointLight position={[0, 2.45, 0.8]} intensity={9} distance={6} decay={1.8} color="#ffc37a" />
+  {/* foreground: tepi etalase kaca bawah frame */}
+  <M m={m.counterWood} p={[0, 0.32, 2.05]} s={[4.6, 0.64, 0.5]} />
+  <M m={m.glass} p={[0, 0.78, 2.05]} s={[4.6, 0.3, 0.46]} sh={false} />
+  <Streak p={[-1.3, 0.82, 2.3]} s={[1.5, 0.1]} r={[0, 0, 0.2]} m={GM.mid} />
+</group></Ink>; };
+
+// ---- DIORAMA 2: gang sempit — dinding bata + papan dua sisi, jemuran di atas kepala ----
+const Diorama2: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <Clouds t={t} y={6.4} />
+  <M m={m.curb} p={[0, -0.05, -1.2]} s={[3.1, 0.1, 10]} />
+  {/* dinding kiri bata (wallPink) tinggi, kanan papan — gang menyempit ke belakang */}
+  <group position={[-1.85, 0, -1.2]} rotation={[0, 0.1, 0]}>
+    <M m={m.wallPink} p={[0, 1.9, 0]} s={[0.22, 3.8, 10]} />
+    <M m={m.tile} p={[-0.35, 4.05, 0]} s={[1.5, 0.09, 10]} r={[0, 0, 0.42]} />
+    {[1.8, -0.6, -3.0].map((z, i) => <group key={'w' + i}>
+      <M m={m.frame} p={[0.13, 2.35, z]} s={[0.06, 1.05, 0.9]} /><M m={m.win} p={[0.15, 2.35, z]} s={[0.05, 0.9, 0.75]} sh={false} />
+    </group>)}
+    <M m={MAT.moss as any} p={[0.14, 0.22, 1.2]} s={[0.06, 0.44, 2.6]} sh={false} />
+  </group>
+  <group position={[1.85, 0, -1.2]} rotation={[0, -0.1, 0]}>
+    <M m={m.plank} p={[0, 1.7, 0]} s={[0.2, 3.4, 10]} />
+    <M m={m.zinc} p={[0.4, 3.62, 0]} s={[1.7, 0.07, 10]} r={[0, 0, -0.38]} />
+    <M m={m.door} p={[-0.13, 1.0, -1.9]} s={[0.07, 2.0, 0.95]} />
+    <M m={m.poster} p={[-0.14, 2.0, 1.15]} s={[0.05, 1.05, 0.8]} sh={false} />
+  </group>
+  {/* ujung gang: cahaya + rumah jauh */}
+  <M m={m.skyH} p={[0, 1.9, -6.3]} s={[3.4, 3.8, 0.1]} sh={false} />
+  <M m={m.wallYel} p={[-0.9, 1.1, -5.9]} s={[1.7, 2.2, 0.3]} /><M m={m.tile} p={[-0.9, 2.45, -5.9]} s={[2.0, 0.09, 0.9]} r={[0.5, 0, 0]} />
+  {/* jemuran dua tali diagonal di atas kepala tokoh */}
+  {[[2.95, 1.15], [3.25, -0.85]].map(([y, z], r) => <group key={'jem' + r}>
+    <Tb a={[-1.75, y, z]} b={[1.75, y - 0.18, z - 0.5]} r={0.013} m={m.cable} />
+    {[m.box3, m.frame, m.box2, m.box1, m.wallMint].map((mm, i) =>
+      <M key={i} m={mm} p={[-1.35 + i * 0.68, y - 0.42 - i * 0.035, z - i * 0.1]} s={[0.56, 0.8, 0.03]}
+        r={[0, 0.16 * Math.sin(t * 1.7 + i + r * 2), 0]} />)}
+  </group>)}
+  {/* genangan planar reflection + ember + kardus foreground */}
+  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.35, 0.03, 1.65]} scale={[1.15, 0.62, 1]} material={MAT.puddle} receiveShadow>
+    <circleGeometry args={[0.72, 28]} /></mesh>
+  <Streak p={[0.35, 0.05, 1.65]} s={[0.9, 0.16]} r={[-Math.PI / 2, 0, 0.3]} m={GM.mid} />
+  <M g={G.cyl} m={m.box2} p={[-1.28, 0.26, 1.55]} s={[0.27, 0.52, 0.27]} />
+  <M m={m.box4} p={[1.3, 0.28, 1.35]} s={[0.6, 0.56, 0.55]} r={[0, 0.3, 0]} />
+  <M m={m.box1} p={[1.28, 0.76, 1.38]} s={[0.5, 0.42, 0.47]} r={[0, -0.15, 0]} />
+  {Pot({x: -1.35, z: -0.35, s: 1.05})} {Pot({x: 1.4, z: -2.6, s: 0.95})}
+  {/* kabel listrik menyilang atas gang */}
+  <Tb a={[-1.8, 3.9, 2.0]} b={[1.8, 3.55, -2.4]} r={0.015} m={m.cable} />
+  <Tb a={[1.8, 3.8, 1.6]} b={[-1.8, 3.45, -3.2]} r={0.013} m={m.cable} />
+</group></Ink>; };
+
+// ---- DIORAMA 3: halaman sumur melingkar — paving cincin, sumur tengah, kanopi pisang ----
+const Diorama3: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <Hills /><Clouds t={t} />
+  <M g={G.cyl32} m={m.yard} p={[0, -0.07, -0.4]} s={[5.6, 0.14, 5.6]} />
+  {/* cincin paving konsentris layout melingkar */}
+  {[3.1, 2.35, 1.6].map((r, i) => <mesh key={'ring' + i} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015 + i * 0.008, -0.4]} receiveShadow>
+    <ringGeometry args={[r - 0.3, r, 44]} /><meshStandardMaterial color={['#cbb28c', '#c9b18c', '#bfa87e'][i]} roughness={0.9} /></mesh>)}
+  {/* sumur batu melingkar tengah-belakang + katrol timba */}
+  <group position={[0, 0, -1.85]}>
+    <M g={G.cyl32} m={m.curb} p={[0, 0.42, 0]} s={[0.95, 0.84, 0.95]} />
+    <M g={G.cyl32} m={MAT.stone as any} p={[0, 0.88, 0]} s={[1.02, 0.12, 1.02]} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.86, 0]} material={MAT.puddle}><circleGeometry args={[0.8, 32]} /></mesh>
+    <Streak p={[-0.25, 0.9, 0.15]} s={[0.7, 0.13]} r={[-Math.PI / 2, 0, 0.35]} m={GM.strong} />
+    <Tb a={[-1.05, 0, 0]} b={[-1.05, 2.15, 0]} r={0.055} m={m.post} /><Tb a={[1.05, 0, 0]} b={[1.05, 2.15, 0]} r={0.055} m={m.post} />
+    <Tb a={[-1.05, 2.15, 0]} b={[1.05, 2.15, 0]} r={0.045} m={m.post} />
+    <M m={m.tile} p={[0, 2.52, -0.42]} s={[2.9, 0.08, 1.25]} r={[-0.45, 0, 0]} />
+    <M m={m.tile} p={[0, 2.52, 0.42]} s={[2.9, 0.08, 1.25]} r={[0.45, 0, 0]} />
+    <Tb a={[0, 2.15, 0]} b={[0, 1.45, 0]} r={0.012} m={m.cable} />
+    <M g={G.cyl} m={m.box3} p={[0, 1.28, 0]} s={[0.2, 0.34, 0.2]} />
+    <M g={G.cyl} m={m.glass} p={[0, 1.44, 0]} s={[0.18, 0.03, 0.18]} sh={false} />
+  </group>
+  {/* kanopi pisang melengkung dua sisi + kelapa belakang */}
+  {Banana({x: -2.9, z: -1.5, s: 1.25, t, ry: 0.5})} {Banana({x: 3.0, z: -1.7, s: 1.15, t, ry: -0.6})}
+  <group position={[4.3, 0, -3.6]}><Tb a={[0, 0, 0]} b={[0.8, 6.4, 0.2]} r={0.15} m={m.trunk} />
+    {Array.from({length: 7}, (_, j) => <mesh key={j} geometry={G.plane} material={m.leaf} position={[0.8, 6.4, 0.2]}
+      rotation={[1.1, j / 7 * Math.PI * 2, 0]} scale={[0.6, 2.4, 1]} />)}</group>
+  {/* pagar bambu melengkung mengikuti cincin halaman */}
+  {Array.from({length: 13}, (_, i) => { const a = Math.PI * (0.08 + i * 0.07);
+    return <M key={'fence' + i} g={G.cyl8} m={m.bench} p={[Math.cos(a) * 4.35, 0.42, -0.4 - Math.sin(a) * 3.4]} s={[0.045, 0.84, 0.045]} />; })}
+  {Pot({x: -2.35, z: 1.55, s: 1.2})} {Pot({x: 2.45, z: 1.7, s: 1.05})}
+  <M g={G.cyl} m={m.box2} p={[1.95, 0.22, 0.95]} s={[0.24, 0.44, 0.24]} />
+  <Grass seed={303} />
+</group></Ink>; };
+
+// ---- DIORAMA 4: tangga bambu diagonal raksasa membelah frame, Pak Darto di atas ----
+const Diorama4: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <Hills /><Clouds t={t} />
+  <M m={m.yard} p={[0, -0.06, 0.4]} s={[13, 0.12, 9]} />
+  {/* dinding + bidang seng miring belakang tangga */}
+  <M m={m.plank} p={[0.6, 1.15, -1.9]} s={[8.2, 2.3, 0.18]} />
+  <group position={[0.6, 3.0, -1.15]} rotation={[0.4, 0, 0]}><M m={m.zinc} s={[8.8, 0.07, 3.1]} /></group>
+  <ZincRidges cx={0.6} cy={3.07} cz={-1.15} w={8.8} len={3.1} ang={0.4} />
+  <Streak p={[2.0, 3.05, -0.55]} s={[2.8, 0.22]} r={[-Math.PI / 2 + 0.4, 0, 0.12]} m={GM.strong} />
+  {/* TANGGA BAMBU DIAGONAL dari foreground kiri-bawah ke atap kanan-atas */}
+  <Tb a={[-1.65, 0.02, 1.55]} b={[1.55, 3.05, -0.75]} r={0.06} m={m.bench} />
+  <Tb a={[-1.05, 0.02, 1.75]} b={[2.1, 3.05, -0.55]} r={0.06} m={m.bench} />
+  {Array.from({length: 9}, (_, i) => { const u = 0.08 + i * 0.105;
+    return <Tb key={'rung' + i} a={[-1.65 + 3.2 * u, 3.03 * u, 1.55 - 2.3 * u]} b={[-1.05 + 3.15 * u, 3.03 * u, 1.75 - 2.3 * u]} r={0.04} m={m.post} />; })}
+  {/* sandal di seng dekat ujung tangga */}
+  <Sandal p={[1.85, 2.78, -0.42]} r={[-Math.PI / 2 + 0.4, 0, 0.15]} s={1.7} />
+  <Sandal p={[2.38, 2.84, -0.55]} r={[-Math.PI / 2 + 0.4, 0, -0.12]} s={1.7} />
+  {/* bangku + ember + tumpukan genteng foreground */}
+  <M m={m.bench} p={[-2.35, 0.52, 1.35]} s={[0.85, 0.08, 0.5]} />
+  {[[-0.32, -0.17], [0.32, -0.17], [-0.32, 0.17], [0.32, 0.17]].map(([lx, lz], j) =>
+    <M key={'bk' + j} m={m.bench} p={[-2.35 + lx, 0.26, 1.35 + lz]} s={[0.07, 0.52, 0.07]} />)}
+  <M g={G.cyl} m={m.box3} p={[2.55, 0.24, 1.45]} s={[0.27, 0.48, 0.27]} />
+  {[0, 1, 2].map((i) => <M key={'gt' + i} m={m.tile} p={[-3.0, 0.12 + i * 0.14, 0.55]} s={[0.85, 0.09, 0.6]} r={[0, 0.12 * i, 0]} />)}
+  {Banana({x: -3.6, z: -1.2, s: 1.05, t})}
+  <Grass seed={404} />
+</group></Ink>; };
+
+// ---- DIORAMA 5: di atas seng bergelombang — gelombang seng foreground, langit + antena ----
+const Diorama5: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <Clouds t={t} y={4.6} /><Hills />
+  {/* bidang seng miring tempat Pak Darto berdiri */}
+  <group position={[0, 1.55, -0.9]} rotation={[0.34, 0, 0]}><M m={m.zinc} s={[9.5, 0.08, 4.6]} /></group>
+  <ZincRidges cx={0} cy={1.63} cz={-0.9} w={9.5} len={4.6} ang={0.34} />
+  <Streak p={[-1.6, 1.95, -0.35]} s={[3.2, 0.26]} r={[-Math.PI / 2 + 0.34, 0, 0.14]} m={GM.mid} />
+  <Streak p={[2.1, 1.62, 0.45]} s={[2.4, 0.18]} r={[-Math.PI / 2 + 0.34, 0, 0.14]} m={GM.strong} />
+  {/* bubungan + genteng nok di belakang atas */}
+  <M g={G.cyl} m={m.post} p={[0, 2.42, -2.95]} s={[0.1, 9.5, 0.1]} r={[0, 0, Math.PI / 2]} />
+  {Array.from({length: 12}, (_, i) => <M key={'nok' + i} g={G.cyl} m={m.tile} p={[-4.1 + i * 0.75, 2.52, -2.95]} s={[0.3, 0.62, 0.3]} r={[0, 0, Math.PI / 2]} />)}
+  {/* gelombang seng FOREGROUND bawah frame (rusuk besar dekat kamera) */}
+  {[-2.6, -1.55, -0.5, 0.55, 1.6, 2.65].map((x, i) => (
+    <mesh key={'wave' + i} position={[x, 0.32, 2.15]} rotation={[0.34, 0, 0]} material={i % 3 === 2 ? MAT.zincRust : MAT.zincGloss} castShadow receiveShadow>
+      <boxGeometry args={[0.16, 0.14, 2.4]} /></mesh>))}
+  <group position={[0, 0.18, 2.35]} rotation={[0.34, 0, 0]}><M m={m.zinc} s={[7.6, 0.07, 2.2]} /></group>
+  {/* antena TV + kabel + layangan nyangkut */}
+  <Tb a={[-3.15, 1.9, -2.2]} b={[-3.15, 4.9, -2.2]} r={0.03} m={m.pole} />
+  {[4.75, 4.35, 3.95].map((y, i) => <Tb key={'ant' + i} a={[-3.15 - (0.75 - i * 0.18), y, -2.2]} b={[-3.15 + (0.75 - i * 0.18), y, -2.2]} r={0.018} m={m.pole} />)}
+  <Tb a={[-3.15, 4.4, -2.2]} b={[0.4, 2.6, -2.9]} r={0.01} m={m.cable} />
+  <M m={m.box3} p={[-1.85, 3.62, -2.55]} s={[0.42, 0.55, 0.02]} r={[0, 0.3, 0.5]} sh={false} />
+  {/* cerobong + tangki air tetangga di kejauhan kanan */}
+  <M m={m.wallBlue} p={[4.15, 1.15, -3.4]} s={[2.2, 2.3, 1.6]} />
+  <M m={m.tile} p={[4.15, 2.62, -3.4]} s={[2.6, 0.09, 2.1]} r={[0.42, 0, 0]} />
+  <M g={G.cyl32} m={m.box2} p={[3.35, 3.25, -3.55]} s={[0.42, 0.85, 0.42]} />
+  <Streak p={[3.18, 3.3, -3.1]} s={[0.09, 0.65]} r={[0, 0, 0.1]} m={GM.strong} />
+  {/* kucing siluet di bubungan (penyebab cerita) */}
+  <group position={[-2.15, 2.62, -2.9]}>
+    <M g={G.sph} m={m.hand} s={[0.3, 0.2, 0.18]} sh={false} />
+    <M g={G.sph} m={m.hand} p={[0.3, 0.14, 0]} s={[0.15, 0.15, 0.15]} sh={false} />
+    <M g={G.cone} m={m.hand} p={[0.24, 0.3, 0.07]} s={[0.06, 0.13, 0.06]} sh={false} />
+    <M g={G.cone} m={m.hand} p={[0.24, 0.3, -0.07]} s={[0.06, 0.13, 0.06]} sh={false} />
+    <Tb a={[-0.28, 0.05, 0]} b={[-0.55, 0.42 + 0.06 * Math.sin(t * 2.2), 0]} r={0.035} m={m.hand} />
+  </group>
+</group></Ink>; };
+
+// ---- DIORAMA 6: jalan kampung menurun — aspal miring, tiang berderet perspektif ----
+const Diorama6: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <Hills /><Clouds t={t} />
+  {/* bidang jalan menurun dari kiri-atas ke kanan-bawah */}
+  <group position={[0, 0.05, 0.7]} rotation={[0, 0, -0.085]}>
+    <M m={m.road} s={[15, 0.1, 4.6]} />
+    {[-4.5, -2.7, -0.9, 0.9, 2.7, 4.5].map((x, i) =>
+      <M key={'mark' + i} m={m.frame} p={[x, 0.07, 0.7]} s={[1.15, 0.03, 0.18]} sh={false} />)}
+    <M m={m.curb} p={[0, 0.09, -1.65]} s={[15, 0.14, 0.32]} />
+    <M m={m.curb} p={[0, 0.09, 2.25]} s={[15, 0.14, 0.32]} />
+  </group>
+  <mesh rotation={[-Math.PI / 2, 0, 0.085]} position={[1.9, 0.06, 2.15]} scale={[1.3, 0.6, 1]} material={MAT.puddle} receiveShadow>
+    <circleGeometry args={[0.72, 28]} /></mesh>
+  {/* rumah bertangga menurun mengikuti jalan */}
+  {[[-4.6, 0.72, m.wallMint], [-1.55, 0.46, m.wallYel], [1.55, 0.2, m.wallPink], [4.6, -0.05, m.wallBlue]].map(([x, y, wall]: any, i) => (
+    <group key={'house' + i} position={[x, y, -2.35]}>
+      <M m={wall} p={[0, 1.25, 0]} s={[2.7, 2.5, 2.0]} />
+      <M m={m.tile} p={[0, 2.82, -0.55]} s={[3.15, 0.09, 1.55]} r={[-0.5, 0, 0]} />
+      <M m={m.tile} p={[0, 2.82, 0.55]} s={[3.15, 0.09, 1.55]} r={[0.5, 0, 0]} />
+      <M m={m.door} p={[-0.62, 0.9, 1.03]} s={[0.72, 1.8, 0.07]} />
+      <M m={m.frame} p={[0.62, 1.45, 1.03]} s={[0.95, 0.8, 0.06]} /><M m={m.win} p={[0.62, 1.45, 1.07]} s={[0.8, 0.65, 0.05]} sh={false} />
+    </group>))}
+  {/* tiang listrik berderet mengecil ke kanan + kabel melengkung */}
+  {[[-3.9, 0.62, 1], [-0.4, 0.32, 0.88], [3.1, 0.02, 0.76]].map(([x, y, s]: any, i) => <group key={'pole' + i} position={[x, y, -0.95]} scale={[s, s, s]}>
+    <M g={G.cyl8} m={m.pole} p={[0, 3.1, 0]} s={[0.1, 6.2, 0.1]} />
+    <M m={m.pole} p={[0, 5.85, 0]} s={[1.45, 0.09, 0.09]} />
+    <M g={G.cyl} m={m.frame} p={[-0.5, 5.66, 0]} s={[0.075, 0.2, 0.075]} />
+    <M g={G.cyl} m={m.frame} p={[0.5, 5.66, 0]} s={[0.075, 0.2, 0.075]} />
+  </group>)}
+  <Tb a={[-4.4, 6.05, -0.95]} b={[-0.85, 5.35, -0.95]} r={0.015} m={m.cable} />
+  <Tb a={[-0.85, 5.35, -0.95]} b={[2.72, 4.62, -0.95]} r={0.015} m={m.cable} />
+  <Tb a={[-3.4, 6.05, -0.95]} b={[0.05, 5.35, -0.95]} r={0.013} m={m.cable} />
+  {/* motor parkir foreground kiri + pot kanan */}
+  <group position={[-2.75, 0.28, 1.95]} rotation={[0, 0.5, 0]}>
+    <M g={G.torus} m={m.tire} p={[-0.42, 0.26, 0]} s={[0.26, 0.26, 0.5]} />
+    <M g={G.torus} m={m.tire} p={[0.45, 0.26, 0]} s={[0.26, 0.26, 0.5]} />
+    <M m={m.box2} p={[0.02, 0.55, 0]} s={[0.95, 0.34, 0.3]} r={[0, 0, 0.1]} />
+    <M m={m.hand} p={[-0.18, 0.82, 0]} s={[0.62, 0.13, 0.34]} />
+    <Tb a={[0.42, 0.55, 0]} b={[0.62, 1.02, 0]} r={0.035} m={m.rim} />
+    <Streak p={[0.05, 0.62, 0.17]} s={[0.55, 0.08]} r={[0, 0, -0.2]} m={GM.mid} />
+  </group>
+  {Pot({x: 2.9, z: 1.75, s: 1.15, y: -0.12})}
+  <Grass seed={606} />
+</group></Ink>; };
+
+// ---- DIORAMA 7: teras rumah panggung — platform tinggi, tangga foreground, railing ----
+const Diorama7: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <Hills /><Clouds t={t} />
+  <M m={m.yard} p={[0, -0.06, 1.2]} s={[13, 0.12, 8]} />
+  {/* badan rumah panggung di belakang */}
+  <M m={m.wallMint} p={[0, 2.15, -2.15]} s={[7.8, 3.1, 0.22]} />
+  <M m={m.door} p={[0, 1.85, -2.0]} s={[1.05, 2.5, 0.09]} />
+  {[-2.6, 2.6].map((x, i) => <group key={'win' + i}>
+    <M m={m.frame} p={[x, 2.45, -2.0]} s={[1.35, 1.25, 0.08]} />
+    <M m={m.win} p={[x, 2.45, -1.95]} s={[1.15, 1.05, 0.06]} sh={false} />
+    <M m={m.box3} p={[x - 0.82, 2.45, -1.97]} s={[0.3, 1.25, 0.06]} /><M m={m.box3} p={[x + 0.82, 2.45, -1.97]} s={[0.3, 1.25, 0.06]} />
+  </group>)}
+  {/* atap genteng besar menjorok di atas teras */}
+  <M m={m.tile} p={[0, 4.25, -1.55]} s={[8.8, 0.1, 3.4]} r={[0.46, 0, 0]} />
+  {Array.from({length: 14}, (_, i) => <M key={'gt' + i} m={m.tile} p={[-3.9 + i * 0.6, 3.72, -0.28]} s={[0.5, 0.08, 0.55]} r={[0.46, 0, 0]} sh={false} />)}
+  {/* PLATFORM PANGGUNG kayu + tiang penyangga + kolong gelap */}
+  <M m={m.plank} p={[0, 0.5, -0.55]} s={[7.4, 0.16, 3.3]} />
+  <M m={m.hand} p={[0, 0.2, -0.55]} s={[7.0, 0.44, 2.9]} sh={false} />
+  {[-3.4, -1.7, 0, 1.7, 3.4].map((x, i) => <M key={'stilt' + i} m={m.post} p={[x, 0.22, 1.0]} s={[0.16, 0.5, 0.16]} />)}
+  {[-3.45, 3.45].map((x, i) => <M key={'pillar' + i} m={m.post} p={[x, 2.05, 0.95]} s={[0.17, 3.1, 0.17]} />)}
+  <M m={m.post} p={[0, 3.55, 0.95]} s={[7.1, 0.16, 0.16]} />
+  {/* railing teras dua sisi, tengah terbuka buat tangga */}
+  {[-1, 1].map((side) => <group key={'rail' + side}>
+    <M m={m.bench} p={[side * 2.45, 1.32, 1.02]} s={[2.5, 0.07, 0.07]} />
+    <M m={m.bench} p={[side * 2.45, 0.95, 1.02]} s={[2.5, 0.05, 0.05]} />
+    {Array.from({length: 6}, (_, i) => <M key={i} m={m.bench} p={[side * (1.35 + i * 0.45), 1.0, 1.02]} s={[0.05, 0.72, 0.05]} />)}
+  </group>)}
+  {/* TANGGA kayu foreground tengah turun ke halaman */}
+  {[0, 1, 2, 3].map((i) => <M key={'step' + i} m={m.plankD} p={[0, 0.42 - i * 0.13, 1.35 + i * 0.34]} s={[1.7, 0.09, 0.4]} />)}
+  <Tb a={[-0.92, 1.15, 1.15]} b={[-0.92, 0.55, 2.55]} r={0.04} m={m.post} />
+  <Tb a={[0.92, 1.15, 1.15]} b={[0.92, 0.55, 2.55]} r={0.04} m={m.post} />
+  {/* kursi rotan + meja kopi + keset di platform */}
+  {[-2.55, 2.55].map((x, i) => <group key={'chair' + i} position={[x, 0.58, -0.9]} rotation={[0, i ? -0.35 : 0.35, 0]}>
+    <M m={m.bench} p={[0, 0.42, 0]} s={[0.62, 0.07, 0.58]} /><M m={m.bench} p={[0, 0.85, -0.28]} s={[0.62, 0.85, 0.07]} r={[-0.14, 0, 0]} />
+    {[[-0.26, -0.23], [0.26, -0.23], [-0.26, 0.23], [0.26, 0.23]].map(([lx, lz], j) =>
+      <M key={j} m={m.post} p={[lx, 0.21, lz]} s={[0.06, 0.42, 0.06]} />)}
+  </group>)}
+  <M g={G.cyl32} m={m.counterWood} p={[2.55, 1.02, -0.05]} s={[0.42, 0.06, 0.42]} />
+  <M g={G.cyl} m={m.post} p={[2.55, 0.8, -0.05]} s={[0.06, 0.42, 0.06]} />
+  <Steam x={2.5} y={1.18} z={-0.05} t={t} n={4} />
+  <M m={m.box3} p={[0, 0.6, 0.55]} s={[1.5, 0.03, 0.7]} sh={false} />
+  <M m={m.box1} p={[0, 0.615, 0.55]} s={[1.25, 0.03, 0.5]} sh={false} />
+  {Pot({x: -3.15, z: 0.55, s: 1.1, y: 0.58})} {Pot({x: 3.2, z: 1.9, s: 1.2})}
+  <Grass seed={707} />
+</group></Ink>; };
+
+// ---- DIORAMA 8: gerobak gorengan CLOSE foreground kanan + payung raksasa ----
+const Diorama8: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <Hills /><Clouds t={t} />
+  <M m={m.yard} p={[0, -0.06, 0.3]} s={[13, 0.12, 9]} />
+  <M m={m.road} p={[0, 0.01, 3.1]} s={[13, 0.04, 2.8]} />
+  {/* latar jauh: deret rumah kecil + pisang (bukan warung) */}
+  {[[-4.4, m.wallYel], [-1.2, m.wallBlue], [2.2, m.wallPink], [5.2, m.wallMint]].map(([x, wall]: any, i) => (
+    <group key={'far' + i} position={[x, 0, -3.6]}>
+      <M m={wall} p={[0, 1.05, 0]} s={[2.5, 2.1, 1.7]} />
+      <M m={m.tile} p={[0, 2.42, 0]} s={[2.9, 0.09, 2.2]} r={[0.48, 0, 0]} />
+      <M m={m.win} p={[0.5, 1.25, 0.88]} s={[0.75, 0.7, 0.06]} sh={false} />
+    </group>))}
+  {Banana({x: -3.4, z: -2.2, s: 1.1, t})}
+  {/* GEROBAK BESAR foreground kanan: etalase kaca, roda, kompor, LPG */}
+  <group position={[2.05, 0, 1.15]} rotation={[0, -0.32, 0]}>
+    <M m={m.cartBody} p={[0, 0.78, 0]} s={[1.9, 1.15, 1.0]} />
+    <M m={m.cartTrim} p={[0, 1.38, 0]} s={[1.96, 0.07, 1.06]} />
+    <M m={m.goreng} p={[-0.25, 1.68, 0]} s={[1.25, 0.5, 0.85]} />
+    <M m={m.glass} p={[-0.25, 1.7, 0]} s={[1.32, 0.58, 0.92]} sh={false} />
+    <M m={m.cartTrim} p={[-0.25, 2.02, 0]} s={[1.38, 0.06, 0.98]} />
+    <Streak p={[-0.75, 1.72, 0.48]} s={[0.07, 0.5]} r={[0, 0, 0.3]} m={GM.strong} />
+    <Streak p={[0.15, 1.68, 0.48]} s={[0.05, 0.42]} r={[0, 0, 0.3]} m={GM.mid} />
+    {[-0.62, 0.62].map((x, i) => <group key={'wheel' + i} position={[x, 0.34, 0.56]}>
+      <mesh geometry={G.torus} material={m.tire} scale={[0.34, 0.34, 0.55]} />
+      <M g={G.cyl} m={m.rim} s={[0.06, 0.08, 0.06]} r={[Math.PI / 2, 0, 0]} sh={false} />
+      {[0, 1, 2].map((j) => <M key={j} m={m.rim} s={[0.6, 0.035, 0.035]} r={[0, 0, j * Math.PI / 3]} sh={false} />)}
+    </group>)}
+    {/* kompor + wajan + api + uap */}
+    <M m={m.stoveBody} p={[0.72, 1.45, 0.05]} s={[0.52, 0.12, 0.52]} />
+    <M g={G.cyl32} m={m.wok} p={[0.72, 1.6, 0.05]} s={[0.34, 0.14, 0.34]} />
+    <M g={G.cone} m={m.box1} p={[0.72, 1.48, 0.05]} s={[0.16, 0.2 + 0.03 * Math.sin(t * 17), 0.16]} sh={false} />
+    <Steam x={0.72} y={1.78} z={0.05} t={t} n={7} />
+    {/* tabung LPG melon + selang */}
+    <group position={[1.25, 0, 0.55]}>
+      <M g={G.sph} m={m.tubeG} p={[0, 0.34, 0]} s={[0.26, 0.36, 0.26]} />
+      <M g={G.cyl} m={m.rim} p={[0, 0.74, 0]} s={[0.07, 0.1, 0.07]} />
+      <Streak p={[-0.14, 0.4, 0.22]} s={[0.06, 0.5]} r={[0, 0, 0.12]} m={GM.strong} />
+    </group>
+    <Tb a={[1.25, 0.78, 0.55]} b={[0.85, 1.42, 0.2]} r={0.018} m={m.hose} />
+    {/* tiang + PAYUNG RAKSASA menaungi gerobak */}
+    <Tb a={[0.55, 0.4, -0.35]} b={[0.55, 3.35, -0.35]} r={0.04} m={m.post} />
+    <M g={G.cone} m={m.box1} p={[0.55, 3.55, -0.35]} s={[2.15, 0.75, 2.15]} />
+    <M g={G.cone} m={m.box3} p={[0.55, 3.62, -0.35]} s={[1.45, 0.62, 1.45]} />
+    <M g={G.sph} m={m.box3} p={[0.55, 4.05, -0.35]} s={[0.09, 0.14, 0.09]} sh={false} />
+  </group>
+  {/* krat botol + galon + kursi bakso foreground kiri */}
+  {[0, 1].map((r) => <group key={'krat' + r} position={[-2.65, 0.26 + r * 0.52, 1.5]}>
+    <M m={r ? m.box2 : m.box3} s={[0.66, 0.48, 0.5]} />
+    {[-0.2, 0, 0.2].map((lx, j) => <M key={j} g={G.cyl} m={m.glass} p={[lx, 0.34, 0]} s={[0.06, 0.22, 0.06]} sh={false} />)}
+  </group>)}
+  <group position={[-1.85, 0, 1.95]}>
+    <M g={G.cyl} m={m.glass} p={[0, 0.38, 0]} s={[0.22, 0.66, 0.22]} sh={false} />
+    <M g={G.cyl} m={m.box2} p={[0, 0.78, 0]} s={[0.08, 0.14, 0.08]} />
+    <Streak p={[-0.12, 0.42, 0.2]} s={[0.05, 0.5]} r={[0, 0, 0.1]} m={GM.strong} />
+  </group>
+  {[-2.2, -0.55].map((x, i) => <group key={'stool' + i} position={[x, 0, 2.35]} rotation={[0, 0.4 - i * 0.7, 0]}>
+    <M m={i ? m.box2 : m.box3} p={[0, 0.46, 0]} s={[0.46, 0.06, 0.44]} />
+    <M m={i ? m.box2 : m.box3} p={[0, 0.82, -0.21]} s={[0.46, 0.68, 0.06]} />
+    {[[-0.19, -0.17], [0.19, -0.17], [-0.19, 0.17], [0.19, 0.17]].map(([lx, lz], j) =>
+      <M key={j} m={i ? m.box2 : m.box3} p={[lx, 0.23, lz]} s={[0.055, 0.46, 0.055]} />)}
+  </group>)}
+  <Grass seed={808} />
+</group></Ink>; };
+
+// ---- DIORAMA 9: pos ronda kayu terbuka — atap piramida genteng, bangku keliling ----
+const Diorama9: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><group>
+  <Hills /><Clouds t={t} y={6.0} />
+  <M g={G.cyl32} m={m.yard} p={[0, -0.07, 0]} s={[6.2, 0.14, 6.2]} />
+  {/* platform kayu pos */}
+  <M m={m.plank} p={[0, 0.3, -0.35]} s={[5.6, 0.16, 4.3]} />
+  {[-2.55, -0.85, 0.85, 2.55].map((x, i) => <M key={'base' + i} m={m.post} p={[x, 0.12, 1.55]} s={[0.18, 0.28, 0.18]} />)}
+  {/* empat tiang sudut + balok keliling */}
+  {[[-2.55, 1.55], [2.55, 1.55], [-2.55, -2.25], [2.55, -2.25]].map(([x, z], i) =>
+    <M key={'post' + i} g={G.cyl8} m={m.post} p={[x, 1.85, z]} s={[0.11, 3.0, 0.11]} />)}
+  <M m={m.post} p={[0, 3.32, 1.55]} s={[5.4, 0.15, 0.15]} />
+  <M m={m.post} p={[0, 3.32, -2.25]} s={[5.4, 0.15, 0.15]} />
+  <Tb a={[-2.55, 3.32, 1.55]} b={[-2.55, 3.32, -2.25]} r={0.07} m={m.post} sq />
+  <Tb a={[2.55, 3.32, 1.55]} b={[2.55, 3.32, -2.25]} r={0.07} m={m.post} sq />
+  {/* ATAP PIRAMIDA genteng dua tingkat */}
+  <M g={G.cone} m={m.tile} p={[0, 4.35, -0.35]} s={[4.35, 1.85, 3.55]} r={[0, Math.PI / 4, 0]} />
+  <M g={G.cone} m={m.tile} p={[0, 5.35, -0.35]} s={[2.2, 1.15, 1.8]} r={[0, Math.PI / 4, 0]} />
+  <M g={G.sph} m={m.box3} p={[0, 6.02, -0.35]} s={[0.13, 0.2, 0.13]} sh={false} />
+  {/* dinding belakang rendah + papan jadwal ronda */}
+  <M m={m.plankD} p={[0, 1.05, -2.28]} s={[5.3, 1.35, 0.14]} />
+  <M m={m.box4} p={[-1.35, 2.15, -2.18]} s={[1.7, 1.15, 0.06]} />
+  <M m={m.box3} p={[-1.35, 2.55, -2.14]} s={[1.5, 0.28, 0.04]} sh={false} />
+  {[0, 1, 2, 3].map((i) => <M key={'jd' + i} m={m.win} p={[-1.35, 2.18 - i * 0.24, -2.14]} s={[1.3, 0.09, 0.04]} sh={false} />)}
+  <M m={m.clockRim} p={[1.55, 2.3, -2.16]} s={[0.62, 0.62, 0.07]} />
+  <mesh geometry={G.circ} material={m.clockFace} position={[1.55, 2.3, -2.11]} scale={[0.27, 0.27, 1]} />
+  {/* bangku panjang keliling tiga sisi */}
+  <M m={m.bench} p={[0, 0.72, -1.75]} s={[4.6, 0.09, 0.55]} />
+  <M m={m.bench} p={[-2.25, 0.72, -0.35]} s={[0.55, 0.09, 3.2]} />
+  <M m={m.bench} p={[2.25, 0.72, -0.35]} s={[0.55, 0.09, 3.2]} />
+  {[-2.0, 0, 2.0].map((x, i) => <M key={'bl' + i} m={m.post} p={[x, 0.5, -1.75]} s={[0.12, 0.4, 0.45]} />)}
+  {/* kentongan gantung + lampu practical tengah */}
+  <Tb a={[2.35, 3.25, 1.35]} b={[2.35, 2.72, 1.35]} r={0.013} m={m.cable} />
+  <M g={G.cyl} m={m.post} p={[2.35, 2.32, 1.35]} s={[0.14, 0.78, 0.14]} />
+  <M g={G.cyl} m={m.hand} p={[2.35, 2.32, 1.48]} s={[0.05, 0.4, 0.03]} sh={false} />
+  <Tb a={[0, 3.3, -0.35]} b={[0, 2.95, -0.35]} r={0.011} m={m.cable} />
+  <mesh position={[0, 2.85, -0.35]}><sphereGeometry args={[0.09, 12, 10]} /><primitive object={MAT.bulb} attach="material" /></mesh>
+  <pointLight position={[0, 2.75, 0.1]} intensity={8} distance={6} decay={1.8} color="#ffc37a" />
+  {/* termos + gelas kopi di bangku, sandal cadangan di platform */}
+  <M g={G.cyl} m={m.box3} p={[-1.85, 1.02, -1.75]} s={[0.13, 0.5, 0.13]} />
+  <Streak p={[-1.95, 1.05, -1.6]} s={[0.04, 0.4]} r={[0, 0, 0.1]} m={GM.strong} />
+  <M g={G.cyl} m={m.glass} p={[-1.45, 0.86, -1.7]} s={[0.07, 0.18, 0.07]} sh={false} />
+  <Steam x={-1.45} y={1.0} z={-1.7} t={t} n={3} />
+  {Pot({x: -3.3, z: 1.8, s: 1.2})} {Pot({x: 3.35, z: 1.85, s: 1.1})}
+  {Banana({x: -4.15, z: -2.4, s: 1.05, t})} {Banana({x: 4.25, z: -2.6, s: 0.95, t, ry: 1.2})}
+  <Grass seed={909} />
+</group></Ink>; };
+
+const DIORAMAS = [Diorama0, Diorama1, Diorama2, Diorama3, Diorama4, Diorama5, Diorama6, Diorama7, Diorama8, Diorama9];
 export const SetBefore: React.FC<P> = ({f}) => {
-  const t=f/30; const li=Math.max(0,(LINES as any).findIndex((L:any,i:number)=>t>=L.start&&((LINES as any)[i+1]?t<(LINES as any)[i+1].start:true)));
+  const t = f / 30;
+  const li = Math.max(0, (LINES as any).findIndex((L: any, i: number) => t >= L.start && ((LINES as any)[i + 1] ? t < (LINES as any)[i + 1].start : true)));
+  const si = Math.min(9, Math.floor(li / 2));
+  const Diorama = DIORAMAS[si];
+  const sc = sceneOf(li);
   return (<>
-    <Atmos look={lookAt(t)} t={t} flash={0} flashAt={[0,5,0]} shadowAt={[0,2,0]} shadowR={18} />
-    <Surroundings t={t} /><Detail t={t} />
-    <Recipe t={t} storm={false} wet={false} />
-    <Warung clockSec={t} /><Bench />
-    <Gerobak flame={0.7} gas={0} knob={0} t={t} />
-    <Motor p={[-3.5,0,2.9]} ry={0.15} col="#2a5fa8" run={0} spin={0} t={t} id={1} />
-    <Gloss t={t} strike={-9} wet={false} />
-    <SceneSets li={li} t={t} />
-    {/* sepasang sandal REBAH di bidang seng atap (bukan menggantung papan), dialog awal + tangga */}
-    {li<12&&<><Sandal p={[0.95,2.56,2.52]} r={[-Math.PI/2+0.11,0,0.16]} s={1.7}/>
-    <Sandal p={[1.45,2.58,2.54]} r={[-Math.PI/2+0.11,0,-0.12]} s={1.7}/></>}
-    {/* sandal kaki ngikut posisi tokoh tiap lokasi: Bu Sri satu sandal, Pak Darto sempit sebelah */}
-    {(()=>{const sc=sceneOf(li);return <>
-      <Sandal p={[sc.bs[0]-0.16,sc.bs[1]+0.09,sc.bs[2]+0.36]} r={[-Math.PI/2,0,0.1]} s={1.35}/>
-      <Sandal p={[sc.pd[0]-0.2,sc.pd[1]+0.09,sc.pd[2]+0.36]} r={[-Math.PI/2,0,-0.08]} s={0.95} col="#2a9df4"/>
-      <Sandal p={[sc.pd[0]+0.2,sc.pd[1]+0.09,sc.pd[2]+0.36]} r={[-Math.PI/2,0,0.08]} s={1.35} col="#2a9df4"/>
-    </>;})()}
-    {/* sandal di tangan Pak Darto di tangga, sol + tulisan besar menghadap kamera dialog 10-12 */}
-    {li>=9&&li<=11&&<Sandal p={[2.32,2.42,2.5]} r={[0,0,0.06]} s={1.45} text={"MILIK\nBU SRI\nJANGAN\nDIPINJAM\nPAK DARTO"}/>}
+    <Atmos look={lookAt(t)} t={t} flash={0} flashAt={[0, 5, 0]} shadowAt={[0, 2, 0]} shadowR={18} />
+    {/* softbox key light satu sisi: matahari pagi kiri depan, bayangan lembut */}
+    <directionalLight position={[-9, 11, 9]} intensity={1.15} color="#ffd9a8" castShadow
+      shadow-mapSize={[2048, 2048]} shadow-camera-left={-11} shadow-camera-right={11}
+      shadow-camera-top={11} shadow-camera-bottom={-11} shadow-radius={6} shadow-bias={-0.0004} />
+    {/* HANYA diorama kelompok dialog ini yang dirender — tidak ada set global */}
+    <Diorama t={t} />
+    {/* atmospheric fog lapisan jauh */}
+    <mesh position={[0, 3.4, -12]}><planeGeometry args={[44, 7.5]} />
+      <meshBasicMaterial color="#cfe0e8" transparent opacity={0.18} depthWrite={false} fog={false} /></mesh>
+    {/* sandal kaki ngikut posisi tokoh tiap diorama: Bu Sri satu sandal, Pak Darto sempit sebelah */}
+    <Sandal p={[sc.bs[0] - 0.16, sc.bs[1] + 0.09, sc.bs[2] + 0.36]} r={[-Math.PI / 2, 0, 0.1]} s={1.35} />
+    <Sandal p={[sc.pd[0] - 0.2, sc.pd[1] + 0.09, sc.pd[2] + 0.36]} r={[-Math.PI / 2, 0, -0.08]} s={0.95} col="#2a9df4" />
+    <Sandal p={[sc.pd[0] + 0.2, sc.pd[1] + 0.09, sc.pd[2] + 0.36]} r={[-Math.PI / 2, 0, 0.08]} s={1.35} col="#2a9df4" />
+    {/* sandal di tangan Pak Darto, sol + tulisan besar menghadap kamera dialog 10-12 */}
+    {li >= 9 && li <= 11 && <Sandal p={[0.28, 2.28, 0.42]} r={[0, 0, 0.06]} s={1.5} text={"MILIK\nBU SRI\nJANGAN\nDIPINJAM\nPAK DARTO"} />}
   </>);
 };
 export const SetAfter: React.FC<P> = () => null;

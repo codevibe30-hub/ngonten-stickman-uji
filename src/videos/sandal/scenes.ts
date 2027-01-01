@@ -1,17 +1,19 @@
-// v2 revisi Baginda Raja 2027-01-01: background/POV BEDA tiap kelompok dialog,
-// bukan satu set warkop ditempel terus. 10 lokasi kampung, 2 dialog per lokasi.
+// v3 revisi Baginda Raja 2027-01-01 18:58: DIORAMA-nya jangan itu-itu mulu.
+// Tiap kelompok dialog diorama 3D SENDIRI beda total: bentuk/layout/kedalaman/arsitektur
+// beda nyata, dibangun di sekitar tokoh (set.tsx Diorama0..9), BUKAN set warung global
+// yang sama diganti prop. Tokoh dinormalisasi ke origin, kamera az/el beda tiap diorama.
 import type {V3} from '../../engine/core/clock';
 export type Scene = {name: string; bs: V3; pd: V3; az: number; el: number};
 export const SCENES: Scene[] = [
-  {name: 'depan warung atap seng', bs: [-0.82, 0, 2.62], pd: [0.82, 0, 2.62], az: 12, el: 7},
-  {name: 'dalam warung rak toples sachet', bs: [-1.55, 0, 0.62], pd: [0.05, 0, 0.62], az: -15, el: 4},
-  {name: 'gang samping jemuran', bs: [-6.6, 0, 2.35], pd: [-5.25, 0, 2.35], az: 19, el: 5},
-  {name: 'bawah pohon pisang halaman', bs: [5.35, 0, 2.45], pd: [6.7, 0, 2.45], az: -17, el: 5},
-  {name: 'tangga naik atap', bs: [1.15, 0, 2.75], pd: [2.62, 1.02, 2.18], az: 11, el: -7},
-  {name: 'close sol latar atap langit', bs: [1.15, 0, 2.75], pd: [2.62, 1.02, 2.18], az: -9, el: -15},
-  {name: 'jalan kampung tiang listrik', bs: [-1.7, 0, 5.7], pd: [-0.3, 0, 5.7], az: 31, el: 6},
-  {name: 'teras rumah Bu Sri', bs: [5.65, 0, -0.45], pd: [7.05, 0, -0.45], az: -13, el: 5},
-  {name: 'samping gerobak gorengan', bs: [1.35, 0, 2.55], pd: [2.85, 0, 2.55], az: -24, el: 5},
-  {name: 'pos ronda kampung', bs: [-7.15, 0, 3.1], pd: [-5.75, 0, 3.1], az: 14, el: 6},
+  {name: 'diorama atap seng miring foreground besar', bs: [-0.8, 0, 0.55], pd: [0.85, 0, 0.55], az: 14, el: 10},
+  {name: 'diorama interior lorong rak warung', bs: [-0.72, 0, 0.35], pd: [0.72, 0, 0.35], az: -10, el: 3},
+  {name: 'diorama gang sempit dinding dua sisi jemuran atas', bs: [-0.62, 0, 0.4], pd: [0.62, 0, 0.4], az: 22, el: 6},
+  {name: 'diorama halaman sumur melingkar pohon pisang', bs: [-0.8, 0, 0.65], pd: [0.8, 0, 0.65], az: -18, el: 8},
+  {name: 'diorama tangga bambu diagonal naik atap', bs: [-0.95, 0, 0.75], pd: [0.8, 1.02, 0.05], az: 12, el: -6},
+  {name: 'diorama close sol atas seng bergelombang', bs: [-0.95, 0, 0.75], pd: [0.62, 0.88, 0.1], az: -14, el: -12},
+  {name: 'diorama jalan kampung menurun tiang berderet', bs: [-0.8, 0.32, 0.45], pd: [0.8, 0.02, 0.45], az: 28, el: 7},
+  {name: 'diorama teras rumah panggung', bs: [-0.8, 0.58, 0.25], pd: [0.8, 0.58, 0.25], az: -16, el: 2},
+  {name: 'diorama gerobak gorengan close foreground payung', bs: [-0.95, 0, 0.55], pd: [0.45, 0, 0.55], az: -24, el: 5},
+  {name: 'diorama pos ronda kayu terbuka atap piramida', bs: [-0.8, 0.38, 0.45], pd: [0.8, 0.38, 0.45], az: 16, el: 4},
 ];
 export const sceneOf = (line: number): Scene => SCENES[Math.min(9, Math.floor(line / 2))];
