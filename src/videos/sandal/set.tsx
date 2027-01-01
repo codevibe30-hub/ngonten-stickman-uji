@@ -170,10 +170,10 @@ const SceneSets: React.FC<{li: number; t: number}> = ({li, t}) => {
       <M m={m.box1} p={[-3.72, 0.72, 1.62]} s={[0.46, 0.4, 0.44]} r={[0, -0.15, 0]} />
     </>}
     {si === 3 && <>{/* halaman pohon pisang: pisang besar, sumur timba, pagar bambu, pot */}
-      <group position={[5.25, 0, 0.75]}>
+      <group position={[4.95, 0, 0.35]}>
         <M g={G.cyl} m={m.trunk} p={[0, 1.35, 0]} s={[0.17, 2.7, 0.17]} />
         {Array.from({length: 8}, (_, j) => <mesh key={j} geometry={G.plane} material={m.leaf} position={[0, 2.75, 0]}
-          rotation={[0.85 + 0.06 * Math.sin(t * 1.3 + j), j / 8 * Math.PI * 2, 0]} scale={[0.75, 2.2, 1]} castShadow />)}
+          rotation={[0.85 + 0.06 * Math.sin(t * 1.3 + j), j / 8 * Math.PI * 2, 0]} scale={[0.62, 1.9, 1]} castShadow />)}
         <M g={G.sph} m={m.box1} p={[0.3, 2.1, 0.2]} s={[0.2, 0.36, 0.2]} />
         <M g={G.sph} m={m.box1} p={[-0.28, 1.95, 0.15]} s={[0.17, 0.3, 0.17]} />
       </group>
@@ -271,8 +271,8 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <Gloss t={t} strike={-9} wet={false} />
     <SceneSets li={li} t={t} />
     {/* sepasang sandal REBAH di bidang seng atap (bukan menggantung papan), dialog awal + tangga */}
-    {li<12&&<><Sandal p={[-0.95,2.6,2.48]} r={[-Math.PI/2+0.11,0,0.16]} s={1.7}/>
-    <Sandal p={[-0.45,2.62,2.5]} r={[-Math.PI/2+0.11,0,-0.12]} s={1.7}/></>}
+    {li<12&&<><Sandal p={[0.95,2.56,2.52]} r={[-Math.PI/2+0.11,0,0.16]} s={1.7}/>
+    <Sandal p={[1.45,2.58,2.54]} r={[-Math.PI/2+0.11,0,-0.12]} s={1.7}/></>}
     {/* sandal kaki ngikut posisi tokoh tiap lokasi: Bu Sri satu sandal, Pak Darto sempit sebelah */}
     {(()=>{const sc=sceneOf(li);return <>
       <Sandal p={[sc.bs[0]-0.16,sc.bs[1]+0.09,sc.bs[2]+0.36]} r={[-Math.PI/2,0,0.1]} s={1.35}/>

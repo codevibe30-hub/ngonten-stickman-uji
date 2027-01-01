@@ -11,7 +11,7 @@ export const SCENES: Scene[] = [
   {name: 'close sol latar atap langit', bs: [1.15, 0, 2.75], pd: [2.62, 1.02, 2.18], az: -9, el: -15},
   {name: 'jalan kampung tiang listrik', bs: [-1.7, 0, 5.7], pd: [-0.3, 0, 5.7], az: 31, el: 6},
   {name: 'teras rumah Bu Sri', bs: [5.65, 0, -0.45], pd: [7.05, 0, -0.45], az: -13, el: 5},
-  {name: 'samping gerobak gorengan', bs: [1.35, 0, 2.55], pd: [2.85, 0, 2.55], az: 24, el: 5},
-  {name: 'pos ronda kampung', bs: [-7.15, 0, 3.1], pd: [-5.75, 0, 3.1], az: -21, el: 6},
+  {name: 'samping gerobak gorengan', bs: [1.35, 0, 2.55], pd: [2.85, 0, 2.55], az: -24, el: 5},
+  {name: 'pos ronda kampung', bs: [-7.15, 0, 3.1], pd: [-5.75, 0, 3.1], az: 14, el: 6},
 ];
 export const sceneOf = (line: number): Scene => SCENES[Math.min(9, Math.floor(line / 2))];
