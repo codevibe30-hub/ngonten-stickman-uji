@@ -16,7 +16,7 @@ export const TAKES:Take[]=(LINES as any).map((L:any,i:number)=>{
  if(i===10){sub=[sp];size='MS';}
  const az=sc.az+(sp==='busri'?5:-5);
  return {name:'l'+i,why:'zoom '+sp+' '+sc.name+' dialog '+(i+1),fill:false,enter:{kind:'cut'},keys:[
-   K(L.start,sub,size,az,sc.el,40,{creep:0,push:1,zoom:size==='CU'?1.0:0.66,sy:i<2?-0.16:0})
+   K(L.start,sub,size,az,sc.el,40,{creep:0,push:1,zoom:size==='CU'?1.0:0.66,sy:i<2?0.2:0})
  ]};
 });
 export const KICKS:Kick[]=[]; export const WHIPS:Whip[]=[]; export const FLASHES:Flash[]=[];
