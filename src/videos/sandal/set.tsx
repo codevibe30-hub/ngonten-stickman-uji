@@ -12,7 +12,7 @@ export const useSetData = () => null;
 type P = {d: null; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 // tiang besi di atap seng lumbung/warung kampung: pangkal di bubungan, ujung jauh di atas atap
 export const ROD = {x: 1.8, base: 3.0, tip: 5.35, z: -1.4};
-const lookAt = (_t: number): Look => 'morning';
+const lookAt = (_t: number): Look => 'prestorm';
 
 // v6 three.js dari v5: SUPER glossy/mengkilat biar kelihatan 3D — highlight specular kuat hanya di permukaan keras
 // (tiang besi, atap seng, toples kaca, gerobak, tabung LPG, jalan basah, motor), muka/baju karakter tetap matte.
@@ -113,7 +113,7 @@ const soleTex=(text?:string)=>{
  g.fillStyle='#e8442e'; g.beginPath(); g.ellipse(128,256,105,240,0,0,Math.PI*2); g.fill();
  g.strokeStyle='#7a1608'; g.lineWidth=14; g.stroke();
  g.fillStyle='#ffd23e'; for(let y=70;y<470;y+=42){g.beginPath();g.arc(128,y,13,0,Math.PI*2);g.fill();}
- if(text){g.fillStyle='#fff8e6';g.fillRect(28,150,200,220);g.fillStyle='#111';g.font='bold 34px sans-serif';g.textAlign='center';
+ if(text){g.fillStyle='#fff8e6';g.fillRect(18,140,220,240);g.fillStyle='#111';g.font='bold 27px sans-serif';g.textAlign='center';
   text.split('\\n').forEach((ln,i)=>g.fillText(ln,128,205+i*44));}
  const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; return tx;
 };
@@ -138,15 +138,15 @@ export const SetBefore: React.FC<P> = ({f}) => {
     <Motor p={[-3.5,0,2.9]} ry={0.15} col="#2a5fa8" run={0} spin={0} t={t} id={1} />
     <Gloss t={t} strike={-9} wet={false} />
     {/* sepasang sandal di atap seng depan warung, kelihatan dialog awal */}
-    {li<9&&<><Sandal p={[-0.98,2.48,2.08]} r={[-0.45,0,0.18]} s={1.25}/>
-    <Sandal p={[-0.62,2.5,2.08]} r={[-0.45,0,-0.14]} s={1.25}/></>}
+    {li<9&&<><Sandal p={[-0.98,2.18,2.42]} r={[-0.35,0,0.18]} s={1.35}/>
+    <Sandal p={[-0.58,2.2,2.42]} r={[-0.35,0,-0.14]} s={1.35}/></>}
     {/* satu sandal di kaki Bu Sri, kaki lain nyeker */}
-    <Sandal p={[-0.98,0.07,2.86]} r={[-Math.PI/2,0,0.1]} s={0.95}/>
+    <Sandal p={[-0.98,0.09,2.98]} r={[-Math.PI/2,0,0.1]} s={1.35}/>
     {/* sandal sempit di kaki Pak Darto */}
-    <Sandal p={[0.66,0.07,2.86]} r={[-Math.PI/2,0,-0.08]} s={0.72} col="#2a9df4"/>
-    <Sandal p={[0.98,0.07,2.86]} r={[-Math.PI/2,0,0.08]} s={0.95} col="#2a9df4"/>
+    <Sandal p={[0.62,0.09,2.98]} r={[-Math.PI/2,0,-0.08]} s={0.95} col="#2a9df4"/>
+    <Sandal p={[1.02,0.09,2.98]} r={[-Math.PI/2,0,0.08]} s={1.35} col="#2a9df4"/>
     {/* sandal di tangan Pak Darto, sol + tulisan menghadap kamera dialog 10-12 */}
-    {li>=9&&li<=12&&<Sandal p={[0.55,1.3,2.82]} r={[0,0,0.12]} s={1.45} text={"MILIK\nBU SRI\nJANGAN\nDIPINJAM\nPAK DARTO"}/>}
+    {li>=9&&li<=12&&<Sandal p={[0.38,1.42,2.82]} r={[0,0,0.08]} s={1.02} text={"MILIK\nBU SRI\nJANGAN\nDIPINJAM\nPAK DARTO"}/>}
   </>);
 };
 export const SetAfter: React.FC<P> = () => null;
