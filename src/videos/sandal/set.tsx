@@ -136,8 +136,8 @@ const Diorama0: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   <Streak p={[-1.2, 3.28, -0.15]} s={[3.6, 0.3]} r={[-Math.PI / 2 + 0.42, 0, 0.15]} m={GM.mid} />
   <Streak p={[1.9, 2.86, 0.62]} s={[2.6, 0.2]} r={[-Math.PI / 2 + 0.42, 0, 0.15]} m={GM.strong} />
   {/* sepasang sandal REBAH di seng, besar dan kelihatan */}
-  <Sandal p={[0.32, 2.68, 0.42]} r={[-Math.PI / 2 + 0.42, 0, 0.18]} s={1.85} />
-  <Sandal p={[0.88, 2.72, 0.34]} r={[-Math.PI / 2 + 0.42, 0, -0.14]} s={1.85} />
+  <Sandal p={[0.32, 2.42, 0.78]} r={[-Math.PI / 2 + 0.42, 0, 0.18]} s={1.85} />
+  <Sandal p={[0.88, 2.46, 0.7]} r={[-Math.PI / 2 + 0.42, 0, -0.14]} s={1.85} />
   {/* tiang penyangga talang dua sisi frame */}
   {[-3.3, 3.3].map((x, i) => <M key={i} m={m.post} p={[x, 1.17, 1.08]} s={[0.14, 2.34, 0.14]} />)}
   {/* foreground: pot + ember + batu tepi jalan */}
@@ -241,7 +241,7 @@ const Diorama3: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   {[3.1, 2.35, 1.6].map((r, i) => <mesh key={'ring' + i} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015 + i * 0.008, -0.4]} receiveShadow>
     <ringGeometry args={[r - 0.3, r, 44]} /><meshStandardMaterial color={['#cbb28c', '#c9b18c', '#bfa87e'][i]} roughness={0.9} /></mesh>)}
   {/* sumur batu melingkar tengah-belakang + katrol timba */}
-  <group position={[0, 0, -2.05]}>
+  <group position={[1.45, 0, -2.05]}>
     <M g={G.cyl32} m={m.curb} p={[0, 0.42, 0]} s={[0.95, 0.84, 0.95]} />
     <M g={G.cyl32} m={MAT.stone as any} p={[0, 0.88, 0]} s={[1.02, 0.12, 1.02]} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.86, 0]} material={MAT.puddle}><circleGeometry args={[0.8, 32]} /></mesh>
@@ -307,9 +307,8 @@ const Diorama5: React.FC<{t: number}> = ({t}) => { const m = KM(); return <Ink><
   {Array.from({length: 12}, (_, i) => <M key={'nok' + i} g={G.cyl} m={m.tile} p={[-4.1 + i * 0.75, 2.52, -2.95]} s={[0.3, 0.62, 0.3]} r={[0, 0, Math.PI / 2]} />)}
   {/* gelombang seng FOREGROUND bawah frame (rusuk besar dekat kamera) */}
   {[-2.6, -1.55, -0.5, 0.55, 1.6, 2.65].map((x, i) => (
-    <mesh key={'wave' + i} position={[x, 0.05, 2.45]} rotation={[0.34, 0, 0]} material={i % 3 === 2 ? MAT.zincRust : MAT.zincGloss} castShadow receiveShadow>
+    <mesh key={'wave' + i} position={[x, -0.28, 2.7]} rotation={[0.34, 0, 0]} material={i % 3 === 2 ? MAT.zincRust : MAT.zincGloss} castShadow receiveShadow>
       <boxGeometry args={[0.16, 0.14, 2.4]} /></mesh>))}
-  <group position={[0, -0.08, 2.6]} rotation={[0.34, 0, 0]}><M m={m.zinc} s={[7.6, 0.07, 2.2]} /></group>
   {/* antena TV + kabel + layangan nyangkut */}
   <Tb a={[-3.15, 1.9, -2.2]} b={[-3.15, 4.9, -2.2]} r={0.03} m={m.pole} />
   {[4.75, 4.35, 3.95].map((y, i) => <Tb key={'ant' + i} a={[-3.15 - (0.75 - i * 0.18), y, -2.2]} b={[-3.15 + (0.75 - i * 0.18), y, -2.2]} r={0.018} m={m.pole} />)}
